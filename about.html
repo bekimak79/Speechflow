@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About – Bahire Giorgis Secondary School</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+<select id="langSelect" onchange="changeLanguage()">
+  <option value="en">English</option>
+  <option value="am">አማርኛ</option>
+  <option value="or">Afaan Oromoo</option>
+  <option value="ti">ትግርኛ</option>
+</select>
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">
+    ☰
+  </button>
+
+  <nav id="mainNav<select id="langSelect" onchange="changeLanguage()">
+  <option value="en">English</option>
+  <option value="am">አማርኛ</option>
+  <option value="or">Afaan Oromoo</option>
+  <option value="ti">ትግርኛ</option>
+</select>
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<section class="section">
+  <div>
+
+    <h2>About the School</h2>
+    <p style="font-size:18px;line-height:1.7;">
+      Bahire Giorgis Secondary School is a respected educational institution committed to academic excellence,
+      discipline, and the holistic development of students. The school strives to create a safe, inclusive,
+      and well-organized learning environment where students are prepared for higher education and responsible citizenship.
+    </p>
+
+    <hr style="margin:25px 0;">
+
+    <h3>Our Vision</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      To become a leading secondary school that produces disciplined, knowledgeable, and ethical students
+      who contribute positively to society and remind future generations of the value of education.
+    </p>
+
+    <h3>Our Mission</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      Our mission is to provide quality education through dedicated teaching, strong discipline management,
+      modern administrative systems, and close collaboration between students, teachers, parents, and school leadership.
+    </p>
+
+    <h3>Core Values</h3>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li><b>Discipline:</b> Encouraging responsibility, respect, and accountability.</li>
+      <li><b>Excellence:</b> Striving for high academic and moral standards.</li>
+      <li><b>Integrity:</b> Promoting honesty and transparency in all school activities.</li>
+      <li><b>Respect:</b> Valuing students, staff, parents, and the wider community.</li>
+      <li><b>Innovation:</b> Embracing digital tools to improve education management.</li>
+    </ul>
+
+    <hr style="margin:25px 0;">
+
+    <h3>About This Digital System</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      This digital registration and discipline tracking system was developed to modernize school administration.
+      It allows authorized school managers to securely register students, manage academic years,
+      store student photos, and monitor discipline records such as warning cards with reasons.
+    </p>
+
+    <h3>Key System Features</h3>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li>Student registration with complete personal and academic information</li>
+      <li>Photo-based student identification</li>
+      <li>Academic year tracking and filtering</li>
+      <li>Discipline card management with documented reasons</li>
+      <li>Manager-only access for secure data handling</li>
+      <li>Safe CSV export for reporting and archiving</li>
+    </ul>
+
+    <p style="font-size:16px;margin-top:20px;">
+      This system helps reduce paperwork, prevent data loss, and improve transparency and decision-making
+      for school management.
+    </p>
+
+  </div>
+</section>
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+
+ <p>
+  <a href="{{ url_for('about') }}">About</a> |
+  <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+  <a href="{{ url_for('policy') }}">Privacy Policy</a>
+</p>
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+  initTheme();
+</script>
+
+</body>
+</html>

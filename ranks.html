@@ -1,0 +1,475 @@
+<!-- ========================= ranks.html ========================= -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Rankings</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<h1>📊 Professional Student Ranking System</h1>
+
+<div class="top-bar">
+
+<select id="year">
+    <option value="">Select Year</option>
+</select>
+
+<select id="semester">
+    <option value="">Select Semester</option>
+    <option value="1st Semester">1st Semester</option>
+    <option value="2nd Semester">2nd Semester</option>
+</select>
+
+<select id="grade">
+    <option value="">Select Grade</option>
+</select>
+
+<input type="text" id="section" placeholder="Section">
+<a href="/report-cards">
+    <button class="report-btn">
+        🪪 Generate Student Cards
+    </button>
+</a>
+<button onclick="loadRanks()">
+    📊 Generate Rankings
+</button>
+
+<button class="download-btn" onclick="downloadRanksPDF()">
+    ⬇ Download Full Rankings PDF
+</button>
+
+</div>
+
+<div class="table-box">
+
+<table id="rankTable">
+
+<thead id="thead"></thead>
+
+<tbody id="tbody"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+async function loadYears(){
+
+    try{
+
+        const res = await fetch("/api/sessions");
+
+        const years = await res.json();
+
+        const yearSelect =
+        document.getElementById("year");
+
+        yearSelect.innerHTML =
+        `<option value="">Select Year</option>`;
+
+        years.forEach(y=>{
+
+            yearSelect.innerHTML += `
+            <option value="${y}">
+                ${y}
+            </option>
+            `;
+        });
+
+    }catch(err){
+
+        console.log(err);
+
+        alert("Failed to load years");
+    }
+}
+
+loadYears();
+
+function getLevel(avg){
+
+    avg = Number(avg);
+
+    if(avg >= 90){
+
+        return {
+            text:"Excellent",
+            class:"excellent"
+        };
+    }
+
+    if(avg >= 75){
+
+        return {
+            text:"Very Good",
+            class:"verygood"
+        };
+    }
+
+    if(avg >= 60){
+
+        return {
+            text:"Good",
+            class:"good"
+        };
+    }
+
+    if(avg >= 50){
+
+        return {
+            text:"Pass",
+            class:"pass"
+        };
+    }
+
+    return {
+        text:"Fail",
+        class:"fail"
+    };
+}
+
+function getRankLabel(rank){
+
+    if(rank === 1) return "1st";
+
+    if(rank === 2) return "2nd";
+
+    if(rank === 3) return "3rd";
+
+    return rank + "th";
+}
+
+async function loadRanks(){
+
+    const year =
+    document.getElementById("year").value;
+
+    const semester =
+    document.getElementById("semester").value;
+
+    const grade =
+    document.getElementById("grade").value;
+
+    const section =
+    document.getElementById("section").value.trim();
+
+    if(!year || !semester || !grade || !section){
+
+        alert("Please select all filters");
+
+        return;
+    }
+
+    try{
+
+        const res = await fetch(
+`/api/ranks?year=${year}&semester=${semester}&grade=${grade}&section=${section}`
+        );
+
+        const data = await res.json();
+
+        const subjects = data.subjects || [];
+
+        const students = data.students || [];
+
+        // ===== HEADER =====
+
+        let head = `
+        <tr>
+            <th>Rank</th>
+            <th>Student Name</th>
+        `;
+
+        subjects.forEach(sub=>{
+
+            head += `<th>${sub}</th>`;
+        });
+
+        head += `
+            <th>Total</th>
+            <th>Average</th>
+            <th>Level</th>
+        </tr>
+        `;
+
+        document.getElementById("thead")
+        .innerHTML = head;
+
+        // ===== BODY =====
+
+        let body = "";
+
+        if(students.length === 0){
+
+            body = `
+            <tr>
+                <td colspan="${subjects.length + 5}"
+                    style="text-align:center;">
+                    No ranking data found
+                </td>
+            </tr>
+            `;
+
+            document.getElementById("tbody")
+            .innerHTML = body;
+
+            return;
+        }
+
+        students.forEach((s,index)=>{
+
+            const rank = index + 1;
+
+            const rankLabel =
+            getRankLabel(rank);
+
+            const level =
+            getLevel(s.average);
+
+            let rowClass = "";
+
+            if(rank === 1){
+
+                rowClass = "top1";
+            }
+
+            else if(rank === 2){
+
+                rowClass = "top2";
+            }
+
+            else if(rank === 3){
+
+                rowClass = "top3";
+            }
+
+            body += `
+            <tr class="${rowClass}">
+
+                <td class="rank">
+                    ${rankLabel}
+                </td>
+
+                <td>${s.name}</td>
+            `;
+
+            subjects.forEach(sub=>{
+
+                body += `
+                <td>${s[sub] || 0}</td>
+                `;
+            });
+
+            body += `
+                <td class="total">
+                    ${s.total}
+                </td>
+
+              <td class="avg">${Number(s.average).toFixed(2)}%</td>
+                <td>
+                    <span class="level ${level.class}">
+                        ${level.text}
+                    </span>
+                </td>
+
+            </tr>
+            `;
+        });
+
+        document.getElementById("tbody")
+        .innerHTML = body;
+
+    }catch(err){
+
+        console.log(err);
+
+        alert("Failed to load rankings");
+    }
+}
+/* LOAD GRADES */
+
+async function loadGrades(){
+
+    try{
+
+        const res =
+        await fetch("/api/grades");
+
+        const grades =
+        await res.json();
+
+        const gradeSelect =
+        document.getElementById("grade");
+
+        gradeSelect.innerHTML =
+        `<option value="">Select Grade</option>`;
+
+        grades.forEach(g=>{
+
+            gradeSelect.innerHTML += `
+            <option value="${g.grade}">
+                Grade ${g.grade}
+            </option>
+            `;
+        });
+
+    }catch(err){
+
+        console.log(err);
+
+        alert("Failed to load grades");
+    }
+}
+
+loadGrades();
+async function downloadRanksPDF(){
+
+    const table =
+    document.getElementById("rankTable");
+
+    const rows = table.querySelectorAll("tr");
+
+    if(rows.length <= 1){
+
+        alert("No data to export");
+
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    const pdf =
+    new jsPDF("landscape","mm","a4");
+
+    const pageWidth = 297;
+
+    const pageHeight = 210;
+
+    const margin = 8;
+
+    const usableWidth =
+    pageWidth - (margin * 2);
+
+    const usableHeight =
+    pageHeight - (margin * 2);
+
+    let firstPage = true;
+
+    let tempTable =
+    document.createElement("table");
+
+    tempTable.style.width = "100%";
+
+    tempTable.style.borderCollapse =
+    "collapse";
+
+    tempTable.style.background = "white";
+
+    tempTable.appendChild(
+        rows[0].cloneNode(true)
+    );
+
+    document.body.appendChild(tempTable);
+
+    for(let i = 1; i < rows.length; i++){
+
+        const rowClone =
+        rows[i].cloneNode(true);
+
+        tempTable.appendChild(rowClone);
+
+        const testCanvas =
+        await html2canvas(tempTable,{
+            scale:2,
+            backgroundColor:"#ffffff"
+        });
+
+        const testHeight =
+        (testCanvas.height * usableWidth) /
+        testCanvas.width;
+
+        if(testHeight > usableHeight){
+
+            tempTable.removeChild(rowClone);
+
+            const finalCanvas =
+            await html2canvas(tempTable,{
+                scale:2,
+                backgroundColor:"#ffffff"
+            });
+
+            const imgData =
+            finalCanvas.toDataURL("image/png");
+
+            const finalHeight =
+            (finalCanvas.height * usableWidth) /
+            finalCanvas.width;
+
+            if(!firstPage){
+                pdf.addPage();
+            }
+
+            firstPage = false;
+
+            pdf.addImage(
+                imgData,
+                "PNG",
+                margin,
+                margin,
+                usableWidth,
+                finalHeight
+            );
+
+            tempTable.innerHTML = "";
+
+            tempTable.appendChild(
+                rows[0].cloneNode(true)
+            );
+
+            tempTable.appendChild(rowClone);
+        }
+    }
+
+    const finalCanvas =
+    await html2canvas(tempTable,{
+        scale:2,
+        backgroundColor:"#ffffff"
+    });
+
+    const imgData =
+    finalCanvas.toDataURL("image/png");
+
+    const finalHeight =
+    (finalCanvas.height * usableWidth) /
+    finalCanvas.width;
+
+    if(!firstPage){
+        pdf.addPage();
+    }
+
+    pdf.addImage(
+        imgData,
+        "PNG",
+        margin,
+        margin,
+        usableWidth,
+        finalHeight
+    );
+
+    document.body.removeChild(tempTable);
+
+    pdf.save("student_rankings.pdf");
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bahire Giorgis Secondary School</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+
+.logout-btn{
+    background:#ef4444;
+    color:white;
+    padding:8px 14px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* CONTAINER */
+.container{
+    padding:20px;
+}
+
+/* CARDS */
+.card-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap:15px;
+    margin-top:15px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* TASK CARD */
+.task-card{
+    background:white;
+    padding:15px;
+    border-left:5px solid #3b82f6;
+    border-radius:10px;
+    margin-bottom:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.status{
+    font-weight:bold;
+    padding:4px 8px;
+    border-radius:6px;
+    display:inline-block;
+}
+
+.pending{ background:#facc15; }
+.assigned{ background:#60a5fa; color:white; }
+.accepted{ background:#22c55e; color:white; }
+
+/* BUTTON */
+.btn{
+    padding:6px 12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.btn-accept{
+    background:#22c55e;
+    color:white;
+}
+
+.btn-accept:hover{
+    background:#16a34a;
+}
+
+</style>
+</head>
+<body>
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+  <a href="/student/login">Student Portal</a>
+    <a href="{{ url_for('students_page') }}">Students view</a>
+    <a href="/teacher/login">Teacher Login</a>
+      <a href="/teacher/logout">
+    <button class="logout-btn">Logout</button>
+  </a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<div class="container">
+
+<h2>Welcome, {{ session.get('teacher_name', 'Teacher') }} 👋</h2>
+<hr>
+
+<h3>🤖 Teacher AI Assistant</h3>
+
+<textarea id="teacherQuestion" placeholder="Ask anything..."></textarea>
+<br><br>
+
+<button onclick="askTeacherAI()">Ask AI</button>
+
+<div id="teacherAnswer"></div>
+<!-- QUICK STATS -->
+<div class="card-grid">
+    <div class="card">
+        <h3>📌 My Tasks</h3>
+        <p id="taskCount">0</p>
+    </div>
+
+    <div class="card">
+        <h3>⏳ Pending</h3>
+        <p id="pendingCount">0</p>
+    </div>
+
+    <div class="card">
+        <h3>✅ Accepted</h3>
+        <p id="acceptedCount">0</p>
+    </div>
+</div>
+
+<hr>
+<a href="/teacher/marks">
+    <button>📝 Manage Marks</button>
+</a>
+<h2>📋 My Tasks</h2>
+<div id="myTasks"></div>
+
+</div>
+
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+  <p>
+    <a href="{{ url_for('about') }}">About</a> |
+    <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+    <a href="{{ url_for('policy') }}">Privacy Policy</a>
+  </p>
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+
+async function loadMyTasks(){
+    const res = await fetch("/api/teacher/mytasks");
+    const tasks = await res.json();
+
+    let box = document.getElementById("myTasks");
+    box.innerHTML = "";
+
+    let pending = 0;
+    let accepted = 0;
+
+    document.getElementById("taskCount").innerText = tasks.length;
+
+    tasks.forEach(t=>{
+
+        if(t.status === "pending") pending++;
+        if(t.status === "accepted") accepted++;
+box.innerHTML += `
+<div class="task-card">
+
+    ${t.photo ? `<img src="/static/uploads/${t.photo}" style="width:100%; max-height:150px; object-fit:cover; border-radius:8px;">` : ""}
+
+    <h3>${t.task_title}</h3>
+
+    <p><b>Description:</b> ${t.description}</p>
+    <p><b>Department:</b> ${t.department || "-"}</p>
+    <p><b>Category:</b> ${t.category || "-"}</p>
+    <p><b>Start Date:</b> ${t.start_date}</p>
+    <p><b>Deadline:</b> ${t.deadline}</p>
+
+    <p>
+        <b>Status:</b>
+        <span class="status ${t.status}">
+            ${t.status || "pending"}
+        </span>
+    </p>
+
+    ${
+        t.status === "assigned"
+        ? `<button class="btn btn-accept" onclick="acceptTask(${t.id})">Accept Task</button>`
+        : ""
+    }
+
+</div>
+`;
+    });
+
+    document.getElementById("pendingCount").innerText = pending;
+    document.getElementById("acceptedCount").innerText = accepted;
+}
+function askTeacherAI() {
+    const q = document.getElementById("teacherQuestion").value;
+
+    fetch("/api/teacher-ai", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ question: q })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("teacherAnswer").innerText = data.answer;
+    })
+}
+async function acceptTask(taskId){
+    const res = await fetch("/api/tasks/accept", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({task_id: taskId})
+    });
+
+    const data = await res.json();
+
+    if(data.status === "ok"){
+        alert("Task accepted successfully!");
+        loadMyTasks();
+    } else {
+        alert(data.msg || "Error accepting task");
+    }
+}
+
+loadMyTasks();
+
+</script>
+
+</body>
+</html>

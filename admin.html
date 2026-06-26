@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Register Admin</title><link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">
+        Student Registration & Discipline Management System
+      </small>
+    </div>
+  </div>
+
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">
+    ☰
+  </button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>  
+  <section class="container"><h2>
+👨‍💼 Register New Administrator
+</h2><form
+id="adminForm"
+enctype="multipart/form-data"><!-- PERSONAL INFORMATION --><input
+type="text"
+id="name"
+placeholder="Full Name"
+required>
+
+<input
+type="text"
+id="national_id"
+placeholder="National ID"
+required>
+
+<input
+type="email"
+id="email"
+placeholder="Email Address">
+
+<input
+type="text"
+id="phone"
+placeholder="Phone Number">
+
+<!-- PROFESSIONAL INFO --><input
+type="text"
+id="work_type"
+placeholder="Type Of Work (Vice Principal, Registrar, ICT Admin...)"
+required>
+
+<input
+type="text"
+id="qualification"
+placeholder="Qualification">
+
+<textarea
+id="additional"
+placeholder="Additional Notes"></textarea><!-- LOGIN INFORMATION --><input
+type="text"
+id="username"
+placeholder="Username"
+required>
+
+<input
+type="password"
+id="password"
+placeholder="Password"
+required>
+
+<!-- PHOTO --><label>
+Upload Admin Photo
+</label><input
+type="file"
+id="photo"
+accept="image/*">
+
+<img
+id="photoPreview"
+src=""
+style="
+display:none;
+max-width:150px;
+margin-top:10px;
+border-radius:10px;
+">
+
+<br><br>
+
+<button
+type="submit"
+class="small-btn">
+
+Register Admin
+
+</button></form></section><footer><p>
+© 2026 Bahire Giorgis Secondary School
+</p><p><a href="{{ url_for('about') }}">
+About
+</a>|
+
+<a href="{{ url_for('terms') }}">
+Terms & Conditions
+</a>|
+
+<a href="{{ url_for('policy') }}">
+Privacy Policy
+</a></p><p>
+Developed by
+<b>ETHIONOVVA</b>
+</p></footer><script src="{{ url_for('static', filename='script.js') }}"></script><script>
+
+const photoInput =
+document.getElementById("photo");
+
+const preview =
+document.getElementById("photoPreview");
+
+photoInput.onchange = ()=>{
+
+const file =
+photoInput.files[0];
+
+if(file){
+
+preview.src =
+URL.createObjectURL(file);
+
+preview.style.display =
+"block";
+
+}
+};
+
+document
+.getElementById("adminForm")
+.onsubmit =
+async function(e){
+
+e.preventDefault();
+
+const formData =
+new FormData();
+
+formData.append(
+"name",
+document.getElementById("name").value
+);
+
+formData.append(
+"national_id",
+document.getElementById("national_id").value
+);
+
+formData.append(
+"email",
+document.getElementById("email").value
+);
+
+formData.append(
+"phone",
+document.getElementById("phone").value
+);
+
+formData.append(
+"work_type",
+document.getElementById("work_type").value
+);
+
+formData.append(
+"qualification",
+document.getElementById("qualification").value
+);
+
+formData.append(
+"additional",
+document.getElementById("additional").value
+);
+
+formData.append(
+"username",
+document.getElementById("username").value
+);
+
+formData.append(
+"password",
+document.getElementById("password").value
+);
+
+if(photoInput.files[0]){
+
+formData.append(
+"photo",
+photoInput.files[0]
+);
+
+}
+
+const res =
+await fetch(
+"/api/admins",
+{
+method:"POST",
+body:formData
+}
+);
+
+const result =
+await res.json();
+
+alert(
+result.msg ||
+"Admin Registered Successfully"
+);
+
+if(result.status==="ok"){
+
+this.reset();
+
+preview.style.display =
+"none";
+
+}
+
+};
+
+</script></body>
+</html>

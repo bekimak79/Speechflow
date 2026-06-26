@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assign Task</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+  <button class="menu-toggle" id="menuToggle">☰</button>
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}" class="active">Manager</a>
+  </nav>
+  <button id="themeToggle">🌙</button>
+</header>
+
+<section class="container">
+<h2>Assign Task</h2>
+<form id="taskForm" enctype="multipart/form-data">
+
+<input type="text" placeholder="Teacher Name" id="teacher" required>
+<input type="text" placeholder="Department (e.g., Mathematics)" id="department">
+<input type="text" placeholder="Task Title" id="title" required>
+
+<select id="category">
+    <option value="">Select Task Category</option>
+    <option>Homework</option>
+    <option>Project</option>
+    <option>Exam Preparation</option>
+    <option>Research</option>
+    <option>School Event</option>
+</select>
+
+<textarea placeholder="Task Description" id="description"></textarea>
+
+<label>Start Date</label>
+<input type="date" id="start_date">
+
+<label>Deadline</label>
+<input type="date" id="deadline">
+
+<label>Upload Teacher Photo</label>
+<input type="file" id="photo" accept="image/*">
+<img id="photoPreview" alt="Preview" style="display:none; max-width:120px; max-height:120px; margin:5px 0; border-radius:8px;">
+
+<button type="submit" class="small-btn">Assign Task</button>
+</form>
+</section>
+
+<footer>
+<p>© 2026 Bahire Giorgis Secondary School</p>
+<p><a href="{{ url_for('about') }}">About</a> | <a href="{{ url_for('terms') }}">Terms</a> | <a href="{{ url_for('policy') }}">Privacy</a></p>
+<p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("photoPreview");
+photoInput.onchange = function() {
+    const file = this.files[0];
+    if(file){
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
+}
+
+document.getElementById("taskForm").onsubmit = async function(e){
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append("teacher", document.getElementById("teacher").value);
+    formData.append("department", document.getElementById("department").value);
+    formData.append("title", document.getElementById("title").value);
+    formData.append("category", document.getElementById("category").value);
+    formData.append("description", document.getElementById("description").value);
+    formData.append("start_date", document.getElementById("start_date").value);
+    formData.append("deadline", document.getElementById("deadline").value);
+    const photo = document.getElementById("photo").files[0];
+    if(photo) formData.append("photo", photo);
+
+    const res = await fetch("/api/tasks", { method:"POST", body: formData });
+    const data = await res.json();
+    if(data.status === "ok"){
+        alert("Task Assigned Successfully!");
+        this.reset();
+        preview.style.display = "none";
+    } else {
+        alert("Failed to assign task.");
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Official Student Report Card</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+/* =========================================
+   A4 LANDSCAPE PROFESSIONAL REPORT CARD
+========================================= */
+
+@page{
+    size:A4 landscape;
+    margin:0;
+}
+
+body{
+    margin:0;
+    padding:20px;
+    background:#eef2f7;
+    font-family:"Segoe UI",Arial,sans-serif;
+}
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.page-title{
+    text-align:center;
+    font-size:32px;
+    font-weight:800;
+    color:#0f172a;
+    margin-bottom:20px;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:25px;
+}
+
+.top-bar select,
+.top-bar input{
+    min-width:180px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #cbd5e1;
+    background:white;
+    font-size:15px;
+}
+
+.generate-btn{
+    background:linear-gradient(135deg,#1d4ed8,#2563eb);
+    color:white;
+}
+
+.download-btn{
+    background:linear-gradient(135deg,#ea580c,#f97316);
+    color:white;
+}
+
+/* =========================================
+   REPORT CARD
+========================================= */
+
+.report-card{
+    width:297mm;
+    min-height:210mm;
+    background:white;
+    margin:auto;
+    padding:12mm;
+    box-sizing:border-box;
+    position:relative;
+    overflow:hidden;
+
+    border:3px solid #1e3a8a;
+    border-radius:14px;
+
+    box-shadow:
+    0 10px 30px rgba(0,0,0,0.15);
+
+    page-break-after:always;
+}
+
+/* =========================================
+   WATERMARK
+========================================= */
+
+.watermark{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:
+    translate(-50%,-50%)
+    rotate(-30deg);
+
+    font-size:85px;
+    font-weight:900;
+
+    color:#1e3a8a;
+    opacity:0.04;
+
+    letter-spacing:8px;
+
+    white-space:nowrap;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.header{
+    background:
+    linear-gradient(
+    135deg,
+    #0f172a,
+    #1e3a8a
+    );
+
+    color:white;
+
+    padding:18px;
+    border-radius:12px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.header-left{
+    line-height:1.6;
+}
+
+.header-left h2{
+    margin:0;
+    font-size:22px;
+}
+
+.header-left p{
+    margin:0;
+    font-size:13px;
+    opacity:0.9;
+}
+
+.header-right{
+    text-align:right;
+}
+
+.school-name{
+    font-size:28px;
+    font-weight:800;
+    color:#facc15;
+}
+
+.report-title{
+    font-size:18px;
+    margin-top:5px;
+    font-weight:700;
+}
+
+/* =========================================
+   INFO GRID
+========================================= */
+
+.info-grid{
+    margin-top:16px;
+
+    display:grid;
+    grid-template-columns:
+    repeat(3,1fr);
+
+    gap:12px;
+}
+
+.info{
+    background:#f8fafc;
+
+    border-left:5px solid #2563eb;
+
+    border-radius:10px;
+
+    padding:12px;
+
+    font-size:14px;
+
+    box-shadow:
+    0 2px 6px rgba(0,0,0,0.05);
+}
+
+.info b{
+    color:#0f172a;
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:18px;
+    font-size:13px;
+}
+
+th{
+    background:#1e3a8a;
+    color:white;
+    padding:10px;
+    border:1px solid #cbd5e1;
+}
+
+td{
+    padding:8px;
+    border:1px solid #cbd5e1;
+    text-align:center;
+}
+
+tbody tr:nth-child(even){
+    background:#f8fafc;
+}
+
+/* =========================================
+   BEHAVIOUR + REMARKS
+========================================= */
+
+.section-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:18px;
+}
+
+.box{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    padding:12px;
+    min-height:80px;
+}
+
+.box-title{
+    font-weight:700;
+    color:#1e3a8a;
+    margin-bottom:10px;
+}
+
+/* =========================================
+   SIGNATURE AREA
+========================================= */
+
+.signature-area{
+    margin-top:25px;
+
+    display:grid;
+    grid-template-columns:
+    repeat(4,1fr);
+
+    gap:20px;
+
+    text-align:center;
+}
+
+.signature-box{
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+}
+
+.signature-line{
+    border-top:1.5px solid black;
+    margin-top:45px;
+}
+
+.signature-title{
+    margin-top:6px;
+    font-size:12px;
+    font-weight:700;
+    color:#0f172a;
+}
+
+/* =========================================
+   SEAL
+========================================= */
+
+.seal-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.seal{
+    width:110px;
+    height:110px;
+
+    border:3px dashed #1e3a8a;
+
+    border-radius:50%;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    color:#1e3a8a;
+
+    font-size:11px;
+    font-weight:700;
+}
+
+/* =========================================
+   PRINT MODE
+========================================= */
+
+@media print{
+
+    body{
+        background:white;
+        padding:0;
+    }
+
+    .top-bar,
+    .page-title{
+        display:none;
+    }
+
+    .report-card{
+        box-shadow:none;
+        margin:0;
+        border-radius:0;
+    }
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:900px){
+
+    .report-card{
+        width:100%;
+        min-height:auto;
+        padding:15px;
+    }
+
+    .header{
+        flex-direction:column;
+        gap:10px;
+        text-align:center;
+    }
+
+    .header-right{
+        text-align:center;
+    }
+
+    .info-grid{
+        grid-template-columns:1fr;
+    }
+
+    .section-grid{
+        grid-template-columns:1fr;
+    }
+
+    .signature-area{
+        grid-template-columns:1fr;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1 class="page-title">
+Bahire Giorgis Secondary School
+</h1>
+
+<div class="top-bar">
+    <select id="year"></select>
+    <select id="semester">
+        <option>Semester</option>
+        <option>1st Semester</option>
+        <option>2nd Semester</option>
+        <option>Both</option>
+    </select>
+
+<select id="grade">
+    <option value="">Select Grade</option>
+</select>
+    <input id="section" placeholder="Section">
+
+    <button class="generate-btn" onclick="generate()">Generate</button>
+    <button class="download-btn" onclick="download()">Download PDF</button>
+</div>
+
+<div id="container"></div>
+
+<script>
+
+/* LOAD YEARS */
+async function load(){
+const r = await fetch("/api/sessions");
+const data = await r.json();
+const s = document.getElementById("year");
+s.innerHTML = "";
+data.forEach(y=>{
+s.innerHTML += `<option>${y}</option>`;
+});
+}
+load();
+
+/* GENERATE */
+async function generate(){
+
+const year = document.getElementById("year").value;
+const semester = document.getElementById("semester").value;
+const grade = document.getElementById("grade").value;
+const section = document.getElementById("section").value;
+
+if(!year||!semester||!grade||!section){
+alert("Fill all fields");
+return;
+}
+
+const res = await fetch(`/api/ranks?year=${year}&semester=${semester}&grade=${grade}&section=${section}`);
+const first = await res.json();
+
+let second = null;
+
+if(semester==="Both"){
+const r2 = await fetch(`/api/ranks?year=${year}&semester=2nd Semester&grade=${grade}&section=${section}`);
+second = await r2.json();
+}
+
+const container = document.getElementById("container");
+container.innerHTML = "";
+
+first.students.forEach(stu=>{
+
+let rows = "";
+
+first.subjects.forEach(sub=>{
+
+let s1 = stu[sub]||0;
+let s2 = "";
+let avg = "";
+
+if(second){
+let m = second.students.find(x=>x.name===stu.name);
+s2 = m?m[sub]||0:0;
+avg = ((Number(s1)+Number(s2))/2).toFixed(1);
+}
+
+rows += `
+<tr>
+<td>${sub}</td>
+<td>${s1}</td>
+<td>${s2}</td>
+<td>${avg}</td>
+</tr>`;
+});
+
+container.innerHTML += `
+<div class="report-card">
+
+<div class="watermark">OFFICIAL DOCUMENT</div>
+
+<div class="header">
+<h2>FEDERAL DEMOCRATIC REPUBLIC OF ETHIOPIA</h2>
+<small>Ministry of Education / EthioNova School System</small><br>
+<strong>BAHIRE GIORGIS SECONDARY SCHOOL</strong>
+</div>
+
+<div class="info-grid">
+<div class="info"><b>Name:</b> ${stu.name}</div>
+<div class="info"><b>Grade:</b> ${grade}</div>
+<div class="info"><b>Section:</b> ${section}</div>
+<div class="info"><b>Year:</b> ${year}</div>
+<div class="info"><b>Sex:</b> ${stu.sex||"N/A"}</div>
+<div class="info"><b>Age:</b> ${stu.age||"N/A"}</div>
+</div>
+
+<table>
+<tr>
+<th>Subject</th><th>1st</th><th>2nd</th><th>Avg</th>
+</tr>
+${rows}
+</table>
+<div style="
+margin-top:15px;
+padding:12px;
+background:#ecfdf5;
+border-left:6px solid #16a34a;
+border-radius:10px;
+font-weight:700;
+font-size:16px;
+color:#166534;
+">
+✅ Promoted To:
+Grade ${parseInt(grade)+1}
+</div>
+<div class="section-grid">
+<div class="box">
+<b>Discipline Status:</b><br><br>
+
+${
+stu.discipline == 0
+? "🟢 Excellent Behaviour"
+
+: stu.discipline == 1
+? "🟡 First Warning"
+
+: stu.discipline == 2
+? "🟠 Second Warning"
+
+: "🔴 Serious Discipline Warning"
+}
+</div>
+<div class="box"><b>Attendance:</b></div>
+</div>
+
+<!-- ================= SIGNATURES ================= -->
+<div class="signature-area">
+
+    <div class="signature-box">
+
+        <div class="signature-line"></div>
+
+        <div class="signature-title">
+            Home Room Teacher Name
+        </div>
+
+        <div class="signature-line"></div>
+
+        <div class="signature-title">
+            Signature
+        </div>
+
+    </div>
+
+    <div class="signature-box">
+
+        <div class="signature-line"></div>
+
+        <div class="signature-title">
+            Parent / Guardian Name
+        </div>
+
+        <div class="signature-line"></div>
+
+        <div class="signature-title">
+            Signature
+        </div>
+
+    </div>
+
+    <div class="signature-box">
+
+        <div class="signature-line"></div>
+
+        <div class="signature-title">
+            School Principal
+        </div>
+
+        <div class="signature-line"></div>
+
+        <div class="signature-title">
+            Principal Signature
+        </div>
+
+    </div>
+
+    <div class="seal-box">
+
+        <div class="seal">
+            OFFICIAL<br>
+            SCHOOL<br>
+            SEAL
+        </div>
+
+        <div class="signature-title">
+            Bahire Giorgis Secondary School
+        </div>
+
+    </div>
+
+</div>`;
+});
+}
+/* LOAD GRADES */
+async function loadGrades(){
+
+const r = await fetch("/api/grades");
+
+const data = await r.json();
+
+const s = document.getElementById("grade");
+
+s.innerHTML =
+`<option value="">Select Grade</option>`;
+
+data.forEach(g=>{
+
+s.innerHTML += `
+<option value="${g.grade}">
+Grade ${g.grade}
+</option>
+`;
+
+});
+
+}
+
+loadGrades();
+/* DOWNLOAD PDF */
+
+async function download(){
+
+const { jsPDF } = window.jspdf;
+
+const cards =
+document.querySelectorAll(".report-card");
+
+if(cards.length===0){
+
+alert("Generate report cards first");
+return;
+
+}
+
+const pdf =
+new jsPDF({
+orientation:"landscape",
+unit:"mm",
+format:"a4"
+});
+
+for(let i=0;i<cards.length;i++){
+
+const canvas =
+await html2canvas(cards[i],{
+
+scale:1.2,
+useCORS:true,
+logging:false
+
+});
+
+const img =
+canvas.toDataURL(
+"image/jpeg",
+0.9
+);
+
+if(i>0){
+pdf.addPage();
+}
+
+pdf.addImage(
+img,
+"JPEG",
+0,
+0,
+297,
+210
+);
+
+}
+
+pdf.save(
+"Bahire_Giorgis_Report_Cards.pdf"
+);
+
+}
+
+</script>
+
+</body>
+</html>

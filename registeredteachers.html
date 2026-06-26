@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registered Teachers</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+.stats-container{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin:15px 0;
+}
+
+.stats-box{
+    flex:1;
+    min-width:300px;
+    background:#f4f4f4;
+    padding:12px;
+    border-radius:10px;
+}
+
+.search-box{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}" class="active">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+</header>
+
+<section class="container">
+
+<h2>Registered Teachers</h2>
+
+<!-- 🔥 ONE POWERFUL SEARCH -->
+<input type="text" id="searchAll" class="search-box"
+placeholder="Search by name, subject, grade, or National ID...">
+
+<!-- 📊 STATS -->
+<div class="stats-container">
+
+    <div class="stats-box" id="subjectStats">
+        <h4>Subjects Overview</h4>
+    </div>
+
+    <div class="stats-box" id="gradeStats">
+        <h4>Grade + Subject Breakdown</h4>
+    </div>
+
+</div>
+
+<div id="teachersList"></div>
+
+</section>
+
+<footer>
+<p>© 2026 Bahire Giorgis Secondary School</p>
+<p>
+  <a href="{{ url_for('about') }}">About</a> |
+  <a href="{{ url_for('terms') }}">Terms</a> |
+  <a href="{{ url_for('policy') }}">Privacy</a>
+</p>
+<p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+<script>
+let allTeachers = [];
+
+/* LOAD */
+async function loadTeachers(){
+    const res = await fetch("/api/teachers");
+    allTeachers = await res.json();
+
+    renderStats();
+    renderTeachers();
+}
+
+/* 🔥 GROUPED STATS (GRADE → SUBJECT) */
+function renderStats(){
+
+    const subjectCount = {};
+    const gradeSubjectCount = {};
+
+    allTeachers.forEach(t=>{
+
+        const subject = t.subject || "Unknown";
+        const grade = t.grade || "Unknown";
+
+        // SUBJECT TOTAL
+        subjectCount[subject] = (subjectCount[subject] || 0) + 1;
+
+        // GRADE → SUBJECT GROUP
+        if(!gradeSubjectCount[grade]){
+            gradeSubjectCount[grade] = {};
+        }
+
+        gradeSubjectCount[grade][subject] =
+            (gradeSubjectCount[grade][subject] || 0) + 1;
+    });
+
+    /* SUBJECT SUMMARY */
+    let subjectHTML = "";
+    for(let s in subjectCount){
+        subjectHTML += `<p>${s}: <b>${subjectCount[s]}</b></p>`;
+    }
+
+    document.getElementById("subjectStats").innerHTML =
+        "<h4>Subjects Overview</h4>" + subjectHTML;
+
+    /* GRADE → SUBJECT SUMMARY */
+    let gradeHTML = "";
+
+    for(let g in gradeSubjectCount){
+        gradeHTML += `<h5>Grade ${g}</h5>`;
+
+        for(let s in gradeSubjectCount[g]){
+            gradeHTML += `<p style="margin-left:10px;">
+                ${s}: <b>${gradeSubjectCount[g][s]}</b>
+            </p>`;
+        }
+    }
+
+    document.getElementById("gradeStats").innerHTML =
+        "<h4>Grade + Subject Breakdown</h4>" + gradeHTML;
+}
+
+/* 🔥 ONE GLOBAL SEARCH */
+function getFilteredTeachers(){
+
+    const q = document.getElementById("searchAll").value.toLowerCase();
+
+    return allTeachers.filter(t=>{
+        return (
+            (t.name || "").toLowerCase().includes(q) ||
+            (t.subject || "").toLowerCase().includes(q) ||
+            (t.grade || "").toLowerCase().includes(q) ||
+            (t.national_id || "").toLowerCase().includes(q)
+        );
+    });
+}
+
+/* RENDER */
+function renderTeachers(){
+
+    const box = document.getElementById("teachersList");
+    const filtered = getFilteredTeachers();
+
+    box.innerHTML = "";
+
+    if(filtered.length === 0){
+        box.innerHTML = "<p>No teachers found.</p>";
+        return;
+    }
+
+    filtered.forEach(t=>{
+        const photo = t.photo
+            ? "/static/uploads/"+t.photo
+            : "/static/default.png";
+
+        box.innerHTML += `
+        <div class="teacher-card">
+            <img src="${photo}" class="teacher-photo">
+            <h3>${t.name}</h3>
+            <p><b>Subject:</b> ${t.subject}</p>
+            <p><b>Grade:</b> ${t.grade}</p>
+            <p><b>Phone:</b> ${t.phone || "-"}</p>
+            <p><b>Email:</b> ${t.email || "-"}</p>
+            <p><b>National ID:</b> ${t.national_id || "-"}</p>
+        </div>
+        `;
+    });
+}
+
+/* LIVE SEARCH */
+document.getElementById("searchAll").oninput = renderTeachers;
+
+/* START */
+loadTeachers();
+</script>
+
+</body>
+</html>

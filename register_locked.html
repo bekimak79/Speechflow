@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Registration Closed</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Registration is Currently Closed</h1>
+  </header>
+  <section class="container">
+    <p>Sorry! The registration period has been locked by the manager. Please try again later.</p>
+    <a href="{{ url_for('index') }}" class="btn">Back to Home</a>
+  </section>
+</body>
+</html>

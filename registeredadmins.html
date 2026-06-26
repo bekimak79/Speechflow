@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Registered Administrators</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+
+.admins-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.admin-search{
+    max-width:350px;
+}
+
+.admin-grid{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(320px,1fr));
+    gap:20px;
+}
+
+.admin-card{
+
+    background:var(--surface);
+
+    border:1px solid var(--surface-border);
+
+    border-radius:20px;
+
+    padding:20px;
+
+    text-align:center;
+
+    box-shadow:var(--shadow);
+
+    transition:.3s;
+
+}
+
+.admin-card:hover{
+
+    transform:translateY(-5px);
+
+}
+
+.admin-photo{
+
+    width:130px;
+    height:130px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    margin:auto;
+
+    border:4px solid var(--gold);
+
+}
+
+.admin-card h3{
+
+    margin-top:12px;
+
+}
+
+.admin-card p{
+
+    text-align:left;
+
+    margin:8px 0;
+
+}
+
+.admin-actions{
+
+    display:flex;
+
+    gap:10px;
+
+    margin-top:15px;
+
+}
+
+.admin-actions button{
+
+    flex:1;
+
+}
+
+@media(max-width:768px){
+
+.admin-grid{
+
+grid-template-columns:1fr;
+
+}
+
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-left"><img
+src="{{ url_for('static', filename='logo.png') }}"
+class="logo">
+
+<div><h1>
+Bahire Giorgis Secondary School
+</h1><small>
+Registered Administrators
+</small></div></div><button id="themeToggle">
+🌙
+</button></header><section class="container"><h2>
+👨‍💼 Registered Administrators
+</h2><div class="admins-header"><input
+type="text"
+id="adminSearch"
+class="admin-search"
+placeholder="Search admin by name...">
+
+<h3 id="totalAdmins">
+Total Admins: 0
+</h3></div><div
+id="adminsGrid"
+class="admin-grid">
+</div></section>
+<div id="editModal" class="modal">
+
+<div class="modal-box">
+
+<h2>✏️ Edit Administrator</h2>
+
+<input type="hidden" id="editId">
+
+<input type="text" id="editName" placeholder="Full Name">
+
+<input type="email" id="editEmail" placeholder="Email">
+
+<input type="text" id="editPhone" placeholder="Phone">
+
+<input type="text" id="editWorkType" placeholder="Work Type">
+
+<input type="text" id="editQualification" placeholder="Qualification">
+
+<div class="modal-buttons">
+
+<button class="save-btn"
+onclick="saveAdminEdit()">
+💾 Save
+</button>
+
+<button class="cancel-btn"
+onclick="closeEdit()">
+❌ Cancel
+</button>
+
+</div>
+
+</div>
+
+</div>
+<footer><p>
+© 2026 Bahire Giorgis Secondary School
+</p><p>
+Developed by
+<b>ETHIONOVVA</b>
+</p></footer><script>
+
+let adminsCache = [];
+
+async function loadAdmins(){
+
+try{
+
+const res =
+await fetch("/api/admins");
+
+const admins =
+await res.json();
+
+adminsCache = admins;
+
+renderAdmins();
+
+}catch(err){
+
+console.log(err);
+
+alert("Failed to load admins");
+
+}
+
+}
+
+function renderAdmins(){
+
+const search =
+document
+.getElementById("adminSearch")
+.value
+.toLowerCase();
+
+const grid =
+document
+.getElementById("adminsGrid");
+
+grid.innerHTML = "";
+
+const filtered =
+adminsCache.filter(a=>{
+
+return (
+a.name || ""
+).toLowerCase()
+.includes(search);
+
+});
+
+document
+.getElementById("totalAdmins")
+.textContent =
+"Total Admins: " +
+filtered.length;
+
+filtered.forEach(admin=>{
+
+grid.innerHTML += `
+
+<div class="admin-card">
+
+<img
+src="${
+admin.photo
+?
+'/static/uploads/' + admin.photo
+:
+'/static/default.png'
+}"
+class="admin-photo">
+
+<h3>
+${admin.name}
+</h3>
+
+<p>
+🪪 National ID:
+<b>${admin.national_id||'N/A'}</b>
+</p>
+
+<p>
+📧 Email:
+${admin.email||'N/A'}
+</p>
+
+<p>
+📞 Phone:
+${admin.phone||'N/A'}
+</p>
+
+<p>
+💼 Work Type:
+${admin.work_type||'N/A'}
+</p>
+
+<p>
+🎓 Qualification:
+${admin.qualification||'N/A'}
+</p>
+
+<p>
+👤 Username:
+${admin.username||'N/A'}
+</p>
+
+<div class="admin-actions">
+
+<button
+class="edit-btn"
+onclick="openEdit(${admin.id})">
+
+Edit
+
+</button>
+
+<button
+class="delete-btn"
+onclick="deleteAdmin(${admin.id})">
+
+Delete
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+document
+.getElementById("adminSearch")
+.addEventListener(
+"input",
+renderAdmins
+);
+
+function openEdit(id){
+
+const admin =
+adminsCache.find(
+a=>a.id===id
+);
+
+if(!admin) return;
+
+document
+.getElementById("editId")
+.value = admin.id;
+
+document
+.getElementById("editName")
+.value = admin.name||"";
+
+document
+.getElementById("editEmail")
+.value = admin.email||"";
+
+document
+.getElementById("editPhone")
+.value = admin.phone||"";
+
+document
+.getElementById("editWorkType")
+.value = admin.work_type||"";
+
+document
+.getElementById("editQualification")
+.value = admin.qualification||"";
+
+document
+.getElementById("editModal")
+.style.display = "flex";
+
+}
+
+function closeEdit(){
+
+document
+.getElementById("editModal")
+.style.display = "none";
+
+}
+
+async function saveAdminEdit(){
+
+const id =
+document
+.getElementById("editId")
+.value;
+
+const payload = {
+
+name:
+document.getElementById("editName").value,
+
+email:
+document.getElementById("editEmail").value,
+
+phone:
+document.getElementById("editPhone").value,
+
+work_type:
+document.getElementById("editWorkType").value,
+
+qualification:
+document.getElementById("editQualification").value
+
+};
+
+const res =
+await fetch(
+"/api/admins/" + id,
+{
+method:"PUT",
+headers:{
+"Content-Type":
+"application/json"
+},
+body:JSON.stringify(payload)
+}
+);
+
+const data =
+await res.json();
+
+
+
+closeEdit();
+
+loadAdmins();
+
+}
+
+async function deleteAdmin(id){
+
+if(
+!confirm(
+"Delete this administrator?"
+)
+){
+return;
+}
+
+const res =
+await fetch(
+"/api/admins/" + id,
+{
+method:"DELETE"
+}
+);
+
+const data =
+await res.json();
+
+alert(data.msg);
+
+loadAdmins();
+
+}
+
+loadAdmins();
+
+</script></body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bahire Giorgis Secondary School</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-translate="true">
+  <header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+    <h1 data-no-translate="true">
+  Bahire Giorgis Secondary School
+</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+<select id="langSelect">
+  <option value="en">English</option>
+  <option value="am">አማርኛ (Amharic)</option>
+  <option value="or">Afaan Oromoo</option>
+  <option value="ti">ትግርኛ</option>
+</select>
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+  <a href="/student/login">Student Portal</a>
+    <a href="{{ url_for('students_page') }}">Students view</a>
+    <a href="/teacher/login">Teacher Login</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<!-- HERO SECTION -->
+<section class="section hero">
+  <h2>Welcome to Bahire Giorgis Secondary School</h2>
+<p class="hero-text">
+Bahire Giorgis Secondary School Digital Platform provides
+student registration, result management, discipline tracking,
+teacher services, administrator controls, academic records,
+digital library resources, and intelligent AI assistance
+through one secure modern system.
+</p>
+
+  <div class="hero-actions">
+    <a href="{{ url_for('register_page') }}" class="home-btn primary">Register New Student</a>
+    <a href="{{ url_for('students_page') }}" class="home-btn">View Students</a>
+<a href="/admin/login" class="admin-btn">
+    <i class="fas fa-user-shield"></i>
+    Admin Login
+</a>
+    </div>
+
+</section>
+
+<!-- STATS SECTION -->
+<section class="section stats">
+
+  <div class="stat-card" id="statTotal">
+    <h3 data-target="0">0</h3>
+    <span>Total Students</span>
+  </div>
+
+  <div class="stat-card" id="statYears">
+    <h3 data-target="0">0</h3>
+    <span>Academic Years</span>
+  </div>
+
+  <div class="stat-card">
+    <h3>👨‍🏫</h3>
+    <span>Teacher Portal</span>
+  </div>
+
+  <div class="stat-card">
+    <h3>🎓</h3>
+    <span>Student Portal</span>
+  </div>
+
+  <div class="stat-card">
+    <h3>🤖</h3>
+    <span>AI Assistant</span>
+  </div>
+
+  <div class="stat-card">
+    <h3>🔐</h3>
+    <span>Secure System</span>
+  </div>
+
+</section>
+<!-- FEATURES SECTION -->
+<section class="section features">
+
+  <h2> Complete School Management Platform</h2>
+
+  <div class="features-grid">
+
+    <div class="feature-box">
+      <h4>📝 Student Registration</h4>
+      <p>
+        Register students with photo, academic year,
+        stream, parent information, national ID,
+        and complete profile management.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>🎓 Student Portal</h4>
+      <p>
+        Students can securely log in and view
+        personal information, results, ranks,
+        and academic records.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>👨‍🏫 Teacher Portal</h4>
+      <p>
+        Teachers can access assigned tasks,
+        manage student marks, and track
+        academic performance.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>👨‍💼 Administrator System</h4>
+      <p>
+        Administrators can manage school
+        operations, monitor activities,
+        and control important records.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>📊 Result & Ranking System</h4>
+      <p>
+        Calculate student averages,
+        publish rankings, and control
+        result visibility by semester.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>🟨🟥 Discipline Management</h4>
+      <p>
+        Record yellow cards, red cards,
+        discipline reasons, and maintain
+        complete behavior history.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>📚 Digital Library</h4>
+      <p>
+        Upload and share educational
+        documents, PDFs, notes, and
+        learning materials.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>🤖 AI School Assistant</h4>
+      <p>
+        Intelligent assistant helping
+        managers analyze records and
+        answer school-related questions.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>📅 Academic Year Management</h4>
+      <p>
+        Create, organize, and manage
+        multiple academic years with
+        complete student tracking.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>🏆 Grade Management</h4>
+      <p>
+        Dynamically create grades and
+        organize students efficiently
+        across all levels.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>🔐 Secure Authentication</h4>
+      <p>
+        Protected login systems for
+        students, teachers, managers,
+        and administrators.
+      </p>
+    </div>
+
+    <div class="feature-box">
+      <h4>📈 Real-Time Statistics</h4>
+      <p>
+        Monitor total students,
+        academic years, registrations,
+        and system activity instantly.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+  <p>
+    <a href="{{ url_for('about') }}">About</a> |
+    <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+    <a href="{{ url_for('policy') }}">Privacy Policy</a>
+  </p>
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+  initTheme();
+
+  async function initHome() {
+    try {
+      const res = await fetch("/api/students");
+      const students = await res.json();
+
+      const total = students.length;
+      const years = [...new Set(students.map(s => s.year).filter(y => y))];
+
+      animateCounter("#statTotal h3", total);
+      animateCounter("#statYears h3", years.length);
+
+    } catch (err) {
+      console.error("Failed to load stats", err);
+    }
+  }
+
+  // ============================
+  // GOOGLE-LEVEL AI TRANSLATOR
+  // ============================
+
+  async function translatePage(lang) {
+
+    if (lang === "en") {
+      location.reload();
+      return;
+    }
+
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      null,
+      false
+    );
+
+    let nodes = [];
+    let texts = [];
+
+    let node;
+
+    while (node = walker.nextNode()) {
+
+      const text = node.nodeValue.trim();
+
+      if (
+        text.length > 0 &&
+        !node.parentNode.classList?.contains("no-translate")
+      ) {
+        nodes.push(node);
+        texts.push(text);
+      }
+    }
+
+    try {
+
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          target_lang: lang,
+          texts: texts
+        })
+      });
+
+      const data = await res.json();
+      const translated = data.translations || [];
+
+      translated.forEach((t, i) => {
+        if (nodes[i]) {
+          nodes[i].nodeValue = t;
+        }
+      });
+
+      localStorage.setItem("lang", lang);
+
+    } catch (err) {
+      console.error("Translation failed:", err);
+    }
+  }
+
+  // ============================
+  // INIT (ONLY ONCE)
+  // ============================
+
+  document.addEventListener("DOMContentLoaded", () => {
+
+    const selector = document.getElementById("langSelect");
+
+    const saved = localStorage.getItem("lang") || "en";
+
+    selector.value = saved;
+
+    translatePage(saved);
+
+    selector.addEventListener("change", (e) => {
+      translatePage(e.target.value);
+    });
+
+    initHome();
+  });
+
+  // ============================
+  // COUNTER ANIMATION
+  // ============================
+
+  function animateCounter(selector, target) {
+    const el = document.querySelector(selector);
+    const duration = 1000;
+    const stepTime = Math.max(Math.floor(duration / target), 20);
+    let count = 0;
+
+    const timer = setInterval(() => {
+      count++;
+      el.textContent = count;
+      if (count >= target) clearInterval(timer);
+    }, stepTime);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bahire Giorgis Secondary School</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+  <a href="/student/login">Student Portal</a>
+    <a href="{{ url_for('students_page') }}">Students view</a>
+    <a href="/teacher/login">Teacher Login</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<h1>Welcome, {{ session['student_name'] }} 👋</h1>  
+
+<a href="/student/logout" class="logout">🚪 Logout</a> <br> 
+<input type="text" id="search" placeholder="Search books by title or subject..." onkeyup="filterLibrary()">
+
+<!-- ================= AI ================= -->
+<hr>
+
+<h3>🤖 Student AI Tutor</h3>
+
+<textarea id="studentQuestion" placeholder="Ask anything (Math, Physics, English...)"></textarea>
+<br><br>
+
+<button onclick="askStudentAI()">Ask AI</button>
+
+<div id="studentAnswer"></div>
+<!-- ================= LIBRARY ================= -->
+<h3>📚 Study Library</h3>
+
+<input type="text" id="search" placeholder="Search books by title or subject..." onkeyup="filterLibrary()">
+
+<div id="library"></div>
+
+<hr>
+
+<!-- ================= PANEL ================= -->
+<h3>🎓 Student Panel</h3>
+<ul>
+    <li>📚 My Subjects</li>
+    <li>📝 My Homework</li>
+    <li>📊 My Results</li>
+    <li>📢 Announcements</li>
+</ul>
+
+<!-- ================= PROFILE ================= -->
+<h2>📌 My Info</h2>
+<div id="profile"></div>
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+  <p>
+    <a href="{{ url_for('about') }}">About</a> |
+    <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+    <a href="{{ url_for('policy') }}">Privacy Policy</a>
+  </p>
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+
+// ================= AI =================
+function askStudentAI() {
+    const q = document.getElementById("studentQuestion").value;
+
+    fetch("/api/student-ai", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ question: q })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("studentAnswer").innerText = data.answer;
+    });
+}
+
+
+// ================= LIBRARY =================
+let allBooks = [];
+
+async function loadLibrary(){
+
+    let res = await fetch("/api/library");
+    let data = await res.json();
+
+    allBooks = data;
+    renderLibrary(allBooks);
+}
+
+function renderLibrary(list){
+
+    let html = "";
+
+    list.forEach(item => {
+
+        html += `
+            <div style="padding:15px;border:1px solid #ccc;margin:10px;border-radius:10px;">
+                <h4>${item.title}</h4>
+                <p>📘 Subject: ${item.subject}</p>
+
+                <!-- 🔥 SECURE VIEW ONLY -->
+                <iframe src="/secure-file/${item.id}" 
+                        width="100%" 
+                        height="400px"
+                        style="border:none;">
+                </iframe>
+            </div>
+        `;
+    });
+
+    document.getElementById("library").innerHTML = html;
+}
+
+
+// ================= SEARCH =================
+function filterLibrary(){
+
+    let keyword = document.getElementById("search").value.toLowerCase();
+
+    let filtered = allBooks.filter(item =>
+        item.title.toLowerCase().includes(keyword) ||
+        item.subject.toLowerCase().includes(keyword)
+    );
+
+    renderLibrary(filtered);
+}
+
+
+// ================= SECURITY =================
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+document.addEventListener("keydown", function(e){
+    if(e.ctrlKey && (e.key === 's' || e.key === 'u')){
+        e.preventDefault();
+    }
+});
+
+
+// ================= PROFILE =================
+async function loadProfile(){
+
+    const res = await fetch("/api/students");
+    const students = await res.json();
+
+    const me = students.find(s => s.id == "{{ session['student_id'] }}");
+
+    if(me){
+        document.getElementById("profile").innerHTML = `
+            <p><b>Name:</b> ${me.name}</p>
+            <p><b>Grade:</b> ${me.grade}</p>
+            <p><b>Section:</b> ${me.section}</p>
+        `;
+    }
+}
+
+
+// ================= INIT =================
+loadLibrary();
+loadProfile();
+
+</script>

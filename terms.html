@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Terms & Conditions – Bahire Giorgis Secondary School</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">
+    ☰
+  </button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<section class="section">
+  <div>
+
+    <h2>Terms & Conditions</h2>
+    <p style="font-size:18px;line-height:1.7;">
+      By accessing and using the Bahire Giorgis Secondary School Student Management System,
+      you agree to comply with the following terms and conditions.
+      These terms ensure responsible use, data protection, and system integrity.
+    </p>
+
+    <hr style="margin:25px 0;">
+
+    <h3>1. System Purpose</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      This system is designed exclusively for school administration purposes,
+      including student registration, record management, academic tracking,
+      and discipline monitoring.
+    </p>
+
+    <h3>2. Authorized Use</h3>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li>Only authorized school staff and managers may access administrative features</li>
+      <li>Login credentials must not be shared with unauthorized individuals</li>
+      <li>Users must ensure accuracy when entering or modifying data</li>
+    </ul>
+
+    <hr style="margin:25px 0;">
+
+    <h3>3. User Responsibilities</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      All users are responsible for:
+    </p>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li>Maintaining the confidentiality of login information</li>
+      <li>Entering correct and verified student information</li>
+      <li>Using discipline features fairly and with documented reasons</li>
+      <li>Logging out after using shared or public devices</li>
+    </ul>
+
+    <h3>4. Prohibited Activities</h3>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li>Unauthorized access or attempted system breaches</li>
+      <li>Intentional modification or deletion of student records without approval</li>
+      <li>Sharing student data outside official school use</li>
+      <li>Using the system for personal, political, or commercial purposes</li>
+    </ul>
+
+    <hr style="margin:25px 0;">
+
+    <h3>5. Discipline & Records Accuracy</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      Discipline records must reflect actual incidents and include clear reasons.
+      False or misleading entries may result in administrative action.
+    </p>
+
+    <h3>6. Data Availability & Limitations</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      While efforts are made to ensure system availability and data accuracy,
+      the school is not liable for temporary outages, technical failures,
+      or unintended data loss caused by system or network issues.
+    </p>
+
+    <hr style="margin:25px 0;">
+
+    <h3>7. System Updates & Changes</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      The school reserves the right to update, modify, or improve the system
+      and these terms when necessary to enhance security or functionality.
+    </p>
+
+    <h3>8. Compliance & Enforcement</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      Violation of these terms may result in restricted access,
+      disciplinary measures, or further action according to school policy.
+    </p>
+
+    <p style="font-size:16px;margin-top:20px;">
+      Continued use of this system signifies acceptance of these terms and conditions.
+    </p>
+
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+
+<p>
+  <a href="{{ url_for('about') }}">About</a> |
+  <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+  <a href="{{ url_for('policy') }}">Privacy Policy</a>
+</p>
+
+
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+  initTheme();
+</script>
+
+</body>
+</html>

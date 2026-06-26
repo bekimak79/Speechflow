@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+<select id="langSelect" onchange="changeLanguage()">
+  <option value="en">English</option>
+  <option value="am">አማርኛ</option>
+  <option value="or">Afaan Oromoo</option>
+  <option value="ti">ትግርኛ</option>
+</select>
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">
+    ☰
+  </button>
+
+  <nav id="mainNav">
+  <a href="{{ url_for('index') }}" class="active">Home</a>
+  <a href="{{ url_for('about') }}">About</a>
+  <a href="{{ url_for('register_page') }}">Register</a>
+  <a href="{{ url_for('students_page') }}">Students</a>
+
+  {% if 'manager' in session %}
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  {% else %}
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  {% endif %}
+</nav>
+  <button id="themeToggle">🌙</button>
+
+</header>
+<section class="section">
+  <hr>
+
+<h3>🧠 Manager AI Assistant</h3>
+
+<textarea id="managerQuestion" placeholder="Ask about students, discipline, stats..."></textarea>
+<br><br>
+
+<button onclick="askManagerAI()">Ask AI</button>
+
+<div id="managerAnswer"></div>
+  <!-- YEAR CONTROLS -->
+<!-- YEAR CONTROLS -->
+<section class="section">
+  <h3>Create Academic Year</h3>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <input id="newYear" type="number" min="2000" max="2100"
+           placeholder="2026"
+           class="modal-input">
+    <button id="createYear" class="small-btn">Create Year</button>
+  </div>
+  <a href="/library/upload">📚 Upload Library</a>
+</section>
+<!-- QUICK REGISTER STUDENT MODAL -->
+<!-- QUICK REGISTER STUDENT MODAL -->
+<div id="registerModal" class="modal">
+
+  <div class="modal-box">
+
+    <span id="closeRegisterModal"
+          style="float:right;cursor:pointer;">
+      &times;
+    </span>
+
+    <h3>Quick Register Student</h3>
+
+    <form id="quickRegister">
+
+      <!-- FULL NAME -->
+      <input
+        name="name"
+        class="modal-input"
+        placeholder="Full Name"
+        required
+      >
+
+      <!-- GRADE -->
+      <select
+        name="grade"
+        id="quickGrade"
+        class="modal-input"
+        required
+      >
+        <option value="">Select Grade</option>
+      </select>
+
+      <!-- SECTION -->
+      <input
+        name="section"
+        class="modal-input"
+        placeholder="Section"
+        required
+      >
+
+      <!-- AGE -->
+      <input
+        name="age"
+        type="number"
+        min="1"
+        max="30"
+        class="modal-input"
+        placeholder="Age"
+        required
+      >
+
+      <!-- STUDENT TYPE -->
+      <div style="margin:10px 0;">
+
+        <label style="font-weight:bold;">
+          Student Type:
+        </label>
+
+        <select
+          name="student_type"
+          id="quickStudentType"
+          class="modal-input"
+        >
+          <option value="ነባር">
+            ነባር
+          </option>
+
+          <option value="በመሸኛ ከሌላ ት/ት ቤት የመጣ">
+            በመሸኛ ከሌላ ት/ት ቤት የመጣ
+          </option>
+        </select>
+
+      </div>
+
+      <!-- PREVIOUS SCHOOL -->
+      <div id="quickPreviousSchoolBox"
+           style="display:none;">
+
+        <input
+          name="previous_school"
+          class="modal-input"
+          placeholder="Previous School Name"
+        >
+
+      </div>
+
+      <!-- STREAM -->
+      <div style="margin:10px 0;">
+
+        <label style="font-weight:bold;">
+          Stream:
+        </label>
+
+        <label style="margin-left:8px;">
+          <input type="radio"
+                 name="stream"
+                 value="Natural">
+          Natural
+        </label>
+
+        <label style="margin-left:8px;">
+          <input type="radio"
+                 name="stream"
+                 value="Social">
+          Social
+        </label>
+
+        <label style="margin-left:8px;">
+          <input type="radio"
+                 name="stream"
+                 value="Undefined"
+                 checked>
+          Undefined
+        </label>
+
+      </div>
+
+      <!-- DATE OF BIRTH -->
+      <input
+        name="dob"
+        type="date"
+        class="modal-input"
+        required
+      >
+
+      <!-- PARENT -->
+      <input
+        name="parent"
+        class="modal-input"
+        placeholder="Parent Name"
+        required
+      >
+
+      <!-- PHONE -->
+      <input
+        name="phone"
+        class="modal-input"
+        placeholder="Phone Number"
+        required
+      >
+
+      <!-- NATIONAL ID -->
+      <input
+        name="national_id"
+        class="modal-input"
+        placeholder="National ID Number"
+        required
+      >
+
+      <!-- SEX -->
+      <div style="margin:10px 0;">
+
+        <label style="font-weight:bold;">
+          Sex:
+        </label>
+
+        <label style="margin-left:8px;">
+          <input type="radio"
+                 name="sex"
+                 value="Male"
+                 checked>
+          Male
+        </label>
+
+        <label style="margin-left:8px;">
+          <input type="radio"
+                 name="sex"
+                 value="Female">
+          Female
+        </label>
+
+      </div>
+
+      <!-- YEAR -->
+      <select
+        name="year"
+        id="quickYear"
+        class="modal-input"
+        required
+      >
+        <option value="">Select Academic Year</option>
+      </select>
+
+      <!-- PHOTO -->
+      <div style="margin-top:10px;">
+
+        <label style="font-weight:bold;">
+          Upload Photo
+        </label>
+
+        <input
+          name="photo"
+          id="quickPhoto"
+          type="file"
+          accept="image/*"
+          class="modal-input"
+        >
+
+        <div class="photo-card"
+             style="margin-top:8px;">
+
+          <img id="quickPhotoPreview"
+               src=""
+               style="
+                 display:none;
+                 max-width:120px;
+                 max-height:120px;
+                 object-fit:cover;
+               ">
+
+        </div>
+
+      </div>
+
+      <!-- BUTTON -->
+      <div style="margin-top:12px;">
+
+        <button type="submit"
+                class="small-btn">
+          Register
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+<!-- GRADE CONTROLS -->
+
+<section class="section">
+  <h3>Create Grade</h3>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <input id="newGrade" type="number" placeholder="Enter grade (e.g. 1)"
+           class="modal-input">
+    <button class="small-btn" onclick="createGrade()">Add Grade</button>
+  </div>
+
+  <p id="gradeMsg" style="font-size:13px;margin-top:6px;"></p>
+</section>
+
+<button id="refreshBtn" class="small-btn ghost">Refresh</button> <!-- CHANGE PASSWORD -->
+  <div style="margin-top:12px; text-align:center;">
+    <button id="changePassBtn" class="small-btn">Change Password</button>
+  </div>
+<div class="manager-actions">
+<div style="margin:15px 0;">
+
+    <a href="/admin-register">
+
+        <button class="small-btn">
+            ➕ Register Admin
+        </button>
+
+    </a>
+
+    <a href="/registered-admins">
+
+        <button class="small-btn info">
+            👥 Registered Admins
+        </button>
+
+    </a>
+
+</div>
+<a href="/addteachers" class="btn">Add Teachers</a>
+
+<a href="/registeredteachers" class="btn">Registered Teachers</a>
+
+<a href="/givetask" class="btn">Give Task</a>
+
+<a href="/tasktakers" class="btn">Task Takers</a>
+<button
+    type="button"
+    class="small-btn"
+    onclick="openRegisterModal()">
+    Quick Register Student
+</button>
+</div>
+<section class="section"><div style="margin-top:12px;">
+    <button id="lockRegBtn" class="small-btn">Lock Registration</button>
+    <button id="unlockRegBtn" class="small-btn ghost">Unlock Registration</button>
+    <span id="regStatusMsg" style="margin-left:10px;font-weight:bold;"></span>
+</div></section>
+  <!-- CHANGE PASSWORD MODAL -->
+  <div id="changePassModal" class="modal">
+    <div class="modal-box">
+      <span id="closePassModal" style="float:right; cursor:pointer;">&times;</span>
+      <h3>Change Password</h3>
+      <form id="changePassForm">
+        <input type="password" id="currentPass" placeholder="Current Password" required>
+        <input type="password" id="newPass" placeholder="New Password" required>
+        <input type="password" id="confirmPass" placeholder="Confirm New Password" required>
+        <div style="margin-top:8px;">
+          <button class="small-btn" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COUNTERS -->
+  <div style="margin-top:12px;">
+    <div class="student-counter" id="mgrTotal">Total Students: 0</div>
+    <div class="student-counter" id="maleCount">Male Students: 0</div>
+    <div class="student-counter" id="femaleCount">Female Students: 0</div>
+
+    <!-- FILTER -->
+<!-- FILTERS -->
+<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+  
+  <select id="yearFilter" class="modal-input">
+    <option value="all">All Years</option>
+  </select>
+
+  <select id="gradeFilter" class="modal-input">
+    <option value="all">All Grades</option>
+  </select>
+
+</div>
+
+    <!-- SEARCH + EXPORT -->
+
+<div class="visibility-box">
+
+    <h3>📊 Result Visibility Control</h3>
+
+    <select id="resultType">
+        <option value="rank">Ranks</option>
+        <option value="mark">Marks</option>
+    </select>
+
+    <select id="visibilityYear">
+        <option value="">Select Year</option>
+    </select>
+
+    <select id="visibilitySemester">
+        <option value="1st Semester">
+            1st Semester
+        </option>
+
+        <option value="2nd Semester">
+            2nd Semester
+        </option>
+    </select>
+
+    <button onclick="makeInvisible()">
+        Make Invisible
+    </button>
+
+    <button onclick="makeVisible()">
+        Make Visible
+    </button>
+
+</div>
+<a href="/ranks">
+    <button type="button" class="rank-btn">
+        📊 View Average & Rank
+    </button>
+</a>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <input id="searchInput" placeholder="Search by name..." />
+      <button id="exportBtn" class="small-btn">Export CSV</button>
+    </div>
+    <!-- STUDENTS GRID -->
+    <div id="studentsGrid" style="margin-top:12px;"></div>
+  </div>
+</section>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal">
+  <div class="modal-box">
+    <span id="closeEdit" style="float:right;cursor:pointer;">&times;</span>
+    <h3>Edit Student</h3>
+    <form id="editForm">
+      
+      <input type="hidden" id="editIndex">
+      <input id="eName" required placeholder="Full name">
+      <input id="eGrade" required placeholder="Grade">
+      <input id="eSection" required placeholder="Section"> 
+      <input id="eAge"
+       type="number"
+       placeholder="Age">
+
+<select id="eStudentType">
+    <option value="ነባር">ነባር</option>
+
+    <option value="በመሸኛ ከሌላ ት/ት ቤት የመጣ">
+        በመሸኛ ከሌላ ት/ት ቤት የመጣ
+    </option>
+</select>
+
+<input id="ePreviousSchool"
+       placeholder="Previous School">
+
+<div style="margin-top:10px;">
+
+    <label>
+        Current Photo
+    </label>
+
+    <br>
+
+    <img id="ePhotoPreview"
+         src=""
+         style="
+            width:120px;
+            height:120px;
+            object-fit:cover;
+            border-radius:10px;
+            margin-top:8px;
+         ">
+
+</div>
+      <input id="eDob" type="date" required>
+      <input id="eParent" required placeholder="Parent">
+      <input id="ePhone" required placeholder="Phone">
+<!-- ADD NATIONAL ID -->
+      <input id="eNationalId" required placeholder="National ID Number">
+      <div style="margin:8px 0;">
+        <label>
+          <input type="radio" name="eSex" value="Male"> Sex: Male
+        </label>
+
+        <label style="margin-left:8px;">
+          <input type="radio" name="eSex" value="Female"> Sex: Female
+        </label>
+                 <label>
+          <input type="radio" name="eStream" value="Natural"> stream: natural
+        </label>
+                 <label>
+          <input type="radio" name="eStream" value="Social"> stream: social
+        </label>
+                 <label>
+          <input type="radio" name="eStream" value="Undefined"> stream: undefined
+        </label>
+      </div>
+
+      <input id="eYear" type="number" required placeholder="Year">
+      <input id="ePhoto" type="file" accept="image/*">
+
+      <div style="margin-top:8px;">
+        <button class="small-btn" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+
+<p>
+  <a href="{{ url_for('about') }}">About</a> |
+  <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+  <a href="{{ url_for('policy') }}">Privacy Policy</a>
+</p>
+
+
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+
+initTheme();
+
+/* =========================
+MANAGER DASHBOARD CORE
+========================= */
+
+let studentsCache = [];
+
+async function initManagerDashboard(){
+
+    const studentsGrid = document.getElementById('studentsGrid');
+
+    if(!studentsGrid) return;
+
+    const yearFilter = document.getElementById('yearFilter');
+    const gradeFilter = document.getElementById('gradeFilter');
+    const searchInput = document.getElementById('searchInput');
+    const mgrTotal = document.getElementById('mgrTotal');
+
+    async function loadAll(){
+
+        studentsCache = await loadStudents();
+
+        await populateYears();
+        await populateGrades();
+
+        render();
+    }
+
+    /* =========================
+    POPULATE YEARS
+    ========================= */
+
+    async function populateYears(){
+
+        try{
+
+            const res = await fetch('/api/sessions');
+
+            const years = await res.json();
+
+            yearFilter.innerHTML =
+                '<option value="all">All Years</option>';
+
+            if(Array.isArray(years)){
+
+                years.forEach(y=>{
+
+                    let yearValue = y;
+
+                    if(typeof y === "object"){
+                        yearValue = y.year;
+                    }
+
+                    const o =
+                        document.createElement('option');
+
+                    o.value = yearValue;
+                    o.textContent = yearValue;
+
+                    yearFilter.appendChild(o);
+                });
+            }
+
+        }catch(err){
+
+            console.log(err);
+
+            showAlert(
+                "Failed to load years",
+                "error"
+            );
+        }
+    }
+
+    /* =========================
+    POPULATE GRADES
+    ========================= */
+
+    async function populateGrades(){
+
+        try{
+
+            const res =
+                await fetch('/api/grades');
+
+            const grades =
+                await res.json();
+
+            gradeFilter.innerHTML =
+                '<option value="all">All Grades</option>';
+
+            grades.forEach(g=>{
+
+                const o =
+                    document.createElement('option');
+
+                o.value = g.grade;
+
+                o.textContent =
+                    "Grade " + g.grade;
+
+                gradeFilter.appendChild(o);
+            });
+
+        }catch(err){
+
+            console.log(err);
+        }
+    }
+
+    /* =========================
+    RENDER
+    ========================= */
+
+    function render(){
+
+        const yearVal = yearFilter.value;
+        const gradeVal = gradeFilter.value;
+        const search =
+            searchInput.value.toLowerCase();
+
+        studentsGrid.innerHTML = '';
+
+        const filtered =
+            studentsCache.filter(s=>{
+
+            if(
+                yearVal !== 'all' &&
+                s.year != yearVal
+            ) return false;
+
+            if(
+                gradeVal !== 'all' &&
+                s.grade != gradeVal
+            ) return false;
+
+            if(
+                search &&
+                !s.name.toLowerCase()
+                .includes(search)
+            ) return false;
+
+            return true;
+        });
+
+        updateGenderCounts(filtered);
+
+        filtered.forEach(s=>{
+
+            const card =
+                document.createElement('div');
+
+            card.className =
+                'student-card';
+
+            const photo =
+    s.photo
+    ?
+    "/static/uploads/" + s.photo
+    :
+    "/static/default.png";
+
+            card.innerHTML = `
+
+<div class="student-top">
+
+    <img src="${photo}"
+         class="student-photo">
+
+    <div class="student-main-info">
+
+        <h3>${s.name}</h3>
+
+        <p class="student-id">
+            🎫 System ID: ${s.id}
+        </p>
+
+        <p>
+            🏫 Grade ${s.grade}
+            • Section ${s.section}
+        </p>
+
+        <p>
+            🎂 Age:
+            ${s.age || 'N/A'}
+        </p>
+
+        <p>
+            👤 Sex:
+            ${s.sex || 'N/A'}
+        </p>
+
+        <p>
+            📚 Stream:
+            ${s.stream || 'Undefined'}
+        </p>
+
+        <p>
+            📅 Academic Year:
+            ${s.year || 'N/A'}
+        </p>
+
+    </div>
+
+</div>
+
+<div class="student-extra-info">
+
+    <p>
+        🪪 National ID:
+        <b>${s.national_id || 'N/A'}</b>
+    </p>
+
+    <p>
+        👨‍👩‍👧 Parent:
+        ${s.parent || 'N/A'}
+    </p>
+
+    <p>
+        📞 Phone:
+        ${s.phone || 'N/A'}
+    </p>
+
+    <p>
+        🎂 Date of Birth:
+        ${s.dob || 'N/A'}
+    </p>
+
+    <p>
+        🎓 Student Type:
+        ${s.student_type || 'ነባር'}
+    </p>
+
+    ${
+        s.previous_school
+        ?
+        `
+        <p>
+            🏫 Previous School:
+            ${s.previous_school}
+        </p>
+        `
+        :
+        ''
+    }
+
+</div>
+
+<div class="discipline-box"
+     id="disc-${s.id}">
+
+    ${getDisciplineLabel(
+        s.discipline || 0
+    )}
+
+</div>
+
+<div class="student-actions">
+
+    <button class="small-btn"
+            onclick="addCard(${s.id})">
+        + Card
+    </button>
+
+    <button class="small-btn ghost"
+            onclick="resetCard(${s.id})">
+        Reset
+    </button>
+
+    <button class="small-btn info"
+            onclick="viewCardReasons(${s.id})">
+        Reasons
+    </button>
+
+</div>
+
+<div class="student-actions">
+
+    <button class="small-btn"
+            onclick="openEdit(${s.id})">
+        Edit
+    </button>
+
+    <button class="small-btn ghost"
+            onclick="deleteStudent(${s.id})">
+        Delete
+    </button>
+
+    <button class="small-btn info"
+            onclick="downloadImage('${photo}','${s.name}')">
+        Download
+    </button>
+
+</div>
+
+`;
+
+            studentsGrid.appendChild(card);
+        });
+
+        mgrTotal.textContent =
+            "Total Students: " +
+            filtered.length;
+    }
+
+    /* =========================
+    DELETE STUDENT
+    ========================= */
+
+    window.deleteStudent =
+    async function(id){
+
+        if(
+            !confirm("Delete student?")
+        ) return;
+
+        await deleteStudentAPI(id);
+
+        studentsCache =
+            studentsCache.filter(
+                s => s.id !== id
+            );
+
+        render();
+
+        showAlert(
+            "Student deleted",
+            "success"
+        );
+    }
+
+    yearFilter.onchange = render;
+    gradeFilter.onchange = render;
+    searchInput.oninput = render;
+
+    document.getElementById(
+        'refreshBtn'
+    ).onclick = loadAll;
+
+    loadAll();
+}
+
+/* =========================
+LOAD QUICK GRADES
+========================= */
+
+async function loadQuickGrades(){
+
+    try{
+
+        const res =
+            await fetch('/api/grades');
+
+        const grades =
+            await res.json();
+
+        const select =
+            document.getElementById(
+                "quickGrade"
+            );
+
+        if(!select) return;
+
+        select.innerHTML =
+            '<option value="">Select Grade</option>';
+
+        grades.forEach(g=>{
+
+            select.innerHTML += `
+                <option value="${g.grade}">
+                    Grade ${g.grade}
+                </option>
+            `;
+        });
+
+    }catch(err){
+
+        console.log(err);
+
+        showAlert(
+            "Failed to load grades",
+            "error"
+        );
+    }
+}
+
+/* =========================
+CREATE GRADE
+========================= */
+
+async function createGrade(){
+
+    const grade =
+        document.getElementById(
+            "newGrade"
+        ).value;
+
+    if(!grade){
+
+        return showAlert(
+            "Enter grade",
+            "warning"
+        );
+    }
+
+    const res =
+        await fetch("/api/grades",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            grade:grade
+        })
+    });
+
+    const data =
+        await res.json();
+
+    showAlert(
+        data.msg,
+        data.status==="ok"
+        ?
+        "success"
+        :
+        "error"
+    );
+
+    if(data.status==="ok"){
+
+        document.getElementById(
+            "newGrade"
+        ).value="";
+
+        await loadQuickGrades();
+
+        initManagerDashboard();
+    }
+}
+
+/* =========================
+CREATE YEAR
+========================= */
+
+document.getElementById(
+    "createYear"
+).onclick = async function(){
+
+    const year =
+        document.getElementById(
+            "newYear"
+        ).value;
+
+    if(!year){
+
+        return showAlert(
+            "Enter year",
+            "warning"
+        );
+    }
+
+    const res =
+        await fetch("/api/sessions",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            year:year
+        })
+    });
+
+    const data =
+        await res.json();
+
+    showAlert(
+        data.msg,
+        data.status==="ok"
+        ?
+        "success"
+        :
+        "error"
+    );
+
+    if(data.status==="ok"){
+
+        document.getElementById(
+            "newYear"
+        ).value="";
+
+        await loadQuickYears();
+
+        initManagerDashboard();
+    }
+};
+
+/* =========================
+QUICK REGISTER
+========================= */
+
+const registerForm =
+    document.getElementById(
+        "quickRegister"
+    );
+
+if(registerForm){
+
+    registerForm.addEventListener(
+        "submit",
+
+        async function(e){
+
+        e.preventDefault();
+
+        try{
+
+            const btn =
+                registerForm.querySelector(
+                    'button[type="submit"]'
+                );
+
+            if(btn){
+
+                btn.disabled = true;
+
+                btn.innerText =
+                    "Registering...";
+            }
+
+            const formData =
+                new FormData(registerForm);
+
+            const grade =
+                parseInt(
+                    formData.get("grade")
+                );
+
+            if(grade < 11){
+
+                formData.set(
+                    "stream",
+                    "Undefined"
+                );
+            }
+
+            const res =
+                await fetch(
+                    "/api/students",
+                    {
+                        method:"POST",
+                        body:formData
+                    }
+                );
+
+            const data =
+                await res.json();
+
+            if(btn){
+
+                btn.disabled = false;
+
+                btn.innerText =
+                    "Register";
+            }
+
+            if(data.status === "ok"){
+
+                showAlert(
+                    "Student registered successfully",
+                    "success"
+                );
+
+                registerForm.reset();
+
+                if(quickPhotoPreview){
+
+                    quickPhotoPreview.src = "";
+
+                    quickPhotoPreview.style.display =
+                        "none";
+                }
+
+                if(
+                    quickPreviousSchoolBox
+                ){
+
+                    quickPreviousSchoolBox.style.display =
+                        "none";
+                }
+
+                document.getElementById(
+                    "registerModal"
+                ).style.display = "none";
+
+                await initManagerDashboard();
+
+            }else{
+
+                showAlert(
+                    data.msg ||
+                    "Registration failed",
+                    "error"
+                );
+            }
+
+        }catch(err){
+
+            console.error(err);
+
+            showAlert(
+                "Server error",
+                "error"
+            );
+
+            const btn =
+                registerForm.querySelector(
+                    'button[type="submit"]'
+                );
+
+            if(btn){
+
+                btn.disabled = false;
+
+                btn.innerText =
+                    "Register";
+            }
+        }
+    });
+}
+
+/* =========================
+LOAD QUICK YEARS
+========================= */
+
+async function loadQuickYears(){
+
+    try{
+
+        const res =
+            await fetch('/api/sessions');
+
+        const years =
+            await res.json();
+
+        const select =
+            document.getElementById(
+                "quickYear"
+            );
+
+        if(!select) return;
+
+        select.innerHTML =
+            '<option value="">Select Academic Year</option>';
+
+        if(Array.isArray(years)){
+
+            years.forEach(y => {
+
+                let yearValue = y;
+
+                if(typeof y === "object"){
+
+                    yearValue = y.year;
+                }
+
+                select.innerHTML += `
+
+<option value="${yearValue}">
+    ${yearValue}
+</option>
+
+`;
+            });
+        }
+
+    }catch(err){
+
+        console.log(err);
+
+        showAlert(
+            "Failed to load academic years",
+            "error"
+        );
+    }
+}
+
+/* =========================
+PHOTO PREVIEW
+========================= */
+
+const quickPhoto =
+    document.getElementById(
+        "quickPhoto"
+    );
+
+const quickPhotoPreview =
+    document.getElementById(
+        "quickPhotoPreview"
+    );
+
+if(quickPhoto){
+
+    quickPhoto.addEventListener(
+        "change",
+        e=>{
+
+        const file =
+            e.target.files[0];
+
+        if(file){
+
+            quickPhotoPreview.src =
+                URL.createObjectURL(file);
+
+            quickPhotoPreview.style.display =
+                "block";
+
+        }else{
+
+            quickPhotoPreview.style.display =
+                "none";
+        }
+    });
+}
+
+/* =========================
+STUDENT TYPE
+========================= */
+
+const quickStudentType =
+    document.getElementById(
+        "quickStudentType"
+    );
+
+const quickPreviousSchoolBox =
+    document.getElementById(
+        "quickPreviousSchoolBox"
+    );
+
+if(quickStudentType){
+
+    quickStudentType.addEventListener(
+        "change",
+        ()=>{
+
+        if(
+            quickStudentType.value ===
+            "በመሸኛ ከሌላ ት/ት ቤት የመጣ"
+        ){
+
+            quickPreviousSchoolBox.style.display =
+                "block";
+
+        }else{
+
+            quickPreviousSchoolBox.style.display =
+                "none";
+        }
+    });
+}
+
+/* =========================
+MODALS
+========================= */
+
+function openRegisterModal(){
+
+    const modal =
+        document.getElementById(
+            "registerModal"
+        );
+
+    if(modal){
+
+        modal.style.display = "flex";
+    }
+}
+
+const closeRegisterBtn =
+    document.getElementById(
+        "closeRegisterModal"
+    );
+
+if(closeRegisterBtn){
+
+    closeRegisterBtn.onclick = ()=>{
+
+        document.getElementById(
+            "registerModal"
+        ).style.display = "none";
+    };
+}
+
+window.addEventListener(
+    "click",
+    function(e){
+
+    const registerModal =
+        document.getElementById(
+            "registerModal"
+        );
+
+    const editModal =
+        document.getElementById(
+            "editModal"
+        );
+
+    const changePassModal =
+        document.getElementById(
+            "changePassModal"
+        );
+
+    if(e.target === registerModal){
+
+        registerModal.style.display =
+            "none";
+    }
+
+    if(e.target === editModal){
+
+        editModal.style.display =
+            "none";
+    }
+
+    if(e.target === changePassModal){
+
+        changePassModal.style.display =
+            "none";
+    }
+});
+
+/* =========================
+EDIT STUDENT
+========================= */
+
+window.openEdit =
+function(id){
+
+    const student =
+        studentsCache.find(
+            s => s.id === id
+        );
+
+    if(!student){
+
+        showAlert(
+            "Student not found",
+            "error"
+        );
+
+        return;
+    }
+
+    document.getElementById(
+        "editIndex"
+    ).value = id;
+
+    document.getElementById(
+        "eName"
+    ).value = student.name;
+
+    document.getElementById(
+        "eGrade"
+    ).value = student.grade;
+
+    document.getElementById(
+        "eSection"
+    ).value = student.section;
+
+    document.getElementById(
+        "eAge"
+    ).value =
+        student.age || "";
+
+    document.getElementById(
+        "eStudentType"
+    ).value =
+        student.student_type || "ነባር";
+
+    document.getElementById(
+        "ePreviousSchool"
+    ).value =
+        student.previous_school || "";
+
+document.getElementById(
+    "ePhotoPreview"
+).src =
+    student.photo
+    ?
+    "/static/uploads/" + student.photo
+    :
+    "/static/default.png";
+
+    document.getElementById(
+        "eDob"
+    ).value = student.dob;
+
+    document.getElementById(
+        "eParent"
+    ).value = student.parent;
+
+    document.getElementById(
+        "ePhone"
+    ).value = student.phone;
+
+    document.getElementById(
+        "eNationalId"
+    ).value = student.national_id;
+
+    document.getElementById(
+        "eYear"
+    ).value = student.year;
+
+    document.querySelectorAll(
+        'input[name="eSex"]'
+    ).forEach(r=>{
+
+        r.checked =
+            r.value === student.sex;
+    });
+
+    document.querySelectorAll(
+        'input[name="eStream"]'
+    ).forEach(r=>{
+
+        r.checked =
+            r.value === student.stream;
+    });
+
+    document.getElementById(
+        "editModal"
+    ).style.display="flex";
+};
+
+document.getElementById(
+    "closeEdit"
+).onclick = ()=>{
+
+    document.getElementById(
+        "editModal"
+    ).style.display="none";
+};
+
+/* =========================
+SAVE EDITED STUDENT
+========================= */
+
+const editForm =
+    document.getElementById(
+        "editForm"
+    );
+
+if(editForm){
+
+editForm.addEventListener(
+    "submit",
+
+    async function(e){
+
+    e.preventDefault();
+
+    const id =
+        document.getElementById(
+            "editIndex"
+        ).value;
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "name",
+        document.getElementById(
+            "eName"
+        ).value
+    );
+
+    formData.append(
+        "grade",
+        document.getElementById(
+            "eGrade"
+        ).value
+    );
+
+    formData.append(
+        "section",
+        document.getElementById(
+            "eSection"
+        ).value
+    );
+
+    formData.append(
+        "age",
+        document.getElementById(
+            "eAge"
+        ).value
+    );
+
+    formData.append(
+        "student_type",
+        document.getElementById(
+            "eStudentType"
+        ).value
+    );
+
+    formData.append(
+        "previous_school",
+        document.getElementById(
+            "ePreviousSchool"
+        ).value
+    );
+
+    formData.append(
+        "dob",
+        document.getElementById(
+            "eDob"
+        ).value
+    );
+
+    formData.append(
+        "parent",
+        document.getElementById(
+            "eParent"
+        ).value
+    );
+
+    formData.append(
+        "phone",
+        document.getElementById(
+            "ePhone"
+        ).value
+    );
+
+    formData.append(
+        "national_id",
+        document.getElementById(
+            "eNationalId"
+        ).value
+    );
+
+    formData.append(
+        "year",
+        document.getElementById(
+            "eYear"
+        ).value
+    );
+
+    const sex =
+        document.querySelector(
+            'input[name="eSex"]:checked'
+        );
+
+    if(sex){
+
+        formData.append(
+            "sex",
+            sex.value
+        );
+    }
+
+    const stream =
+        document.querySelector(
+            'input[name="eStream"]:checked'
+        );
+
+    if(stream){
+
+        formData.append(
+            "stream",
+            stream.value
+        );
+    }
+
+    const photo =
+        document.getElementById(
+            "ePhoto"
+        ).files[0];
+
+    if(photo){
+
+        formData.append(
+            "photo",
+            photo
+        );
+    }
+
+    const res =
+        await fetch(
+            "/api/students/" + id,
+            {
+                method:"PUT",
+                body:formData
+            }
+        );
+
+    const data =
+        await res.json();
+
+    if(data.status === "ok"){
+
+        showAlert(
+            "Student updated",
+            "success"
+        );
+
+        document.getElementById(
+            "editModal"
+        ).style.display="none";
+
+        initManagerDashboard();
+
+    }else{
+
+        showAlert(
+            data.msg ||
+            "Update failed",
+            "error"
+        );
+    }
+});
+}
+
+/* =========================
+DOWNLOAD PHOTO
+========================= */
+
+window.downloadImage =
+async function(url,name){
+
+    try{
+
+        const response =
+            await fetch(url);
+
+        const blob =
+            await response.blob();
+
+        const link =
+            document.createElement('a');
+
+        link.href =
+            URL.createObjectURL(blob);
+
+        link.download =
+            name.replace(/\s+/g,"_")
+            + ".png";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        showAlert(
+            "Photo downloaded",
+            "success"
+        );
+
+    }catch(err){
+
+        console.error(err);
+
+        showAlert(
+            "Download failed",
+            "error"
+        );
+    }
+}
+
+/* =========================
+CHANGE PASSWORD
+========================= */
+
+const changePassBtn =
+    document.getElementById(
+        'changePassBtn'
+    );
+
+const changePassModal =
+    document.getElementById(
+        'changePassModal'
+    );
+
+const closePassModal =
+    document.getElementById(
+        'closePassModal'
+    );
+
+const changePassForm =
+    document.getElementById(
+        'changePassForm'
+    );
+
+changePassBtn.onclick = ()=>{
+
+    changePassModal.style.display =
+        'flex';
+};
+
+closePassModal.onclick = ()=>{
+
+    changePassModal.style.display =
+        'none';
+};
+
+changePassForm.addEventListener(
+    'submit',
+
+    async e =>{
+
+    e.preventDefault();
+
+    const current =
+        document.getElementById(
+            'currentPass'
+        ).value;
+
+    const newPass =
+        document.getElementById(
+            'newPass'
+        ).value;
+
+    const confirmPass =
+        document.getElementById(
+            'confirmPass'
+        ).value;
+
+    if(newPass !== confirmPass){
+
+        return showAlert(
+            "Passwords do not match",
+            "error"
+        );
+    }
+
+    const res =
+        await fetch(
+            '/change_password',
+            {
+                method:'POST',
+
+                headers:{
+                    'Content-Type':
+                    'application/json'
+                },
+
+                body:JSON.stringify({
+                    current:current,
+                    new:newPass
+                })
+            }
+        );
+
+    const data =
+        await res.json();
+
+    showAlert(
+        data.msg,
+        data.status==='ok'
+        ?
+        'success'
+        :
+        'error'
+    );
+
+    if(data.status==='ok'){
+
+        changePassModal.style.display =
+            'none';
+
+        changePassForm.reset();
+    }
+});
+
+/* =========================
+REGISTRATION LOCK
+========================= */
+
+async function updateRegStatus(status){
+
+    const res =
+        await fetch(
+            '/api/registration/toggle',
+            {
+                method:'POST',
+
+                headers:{
+                    'Content-Type':
+                    'application/json'
+                },
+
+                body:JSON.stringify({
+                    status
+                })
+            }
+        );
+
+    const data =
+        await res.json();
+
+    showAlert(
+        data.msg,
+        data.status==='ok'
+        ?
+        'success'
+        :
+        'error'
+    );
+
+    loadRegStatus();
+}
+
+async function askManagerAI(){
+
+    const question =
+        document.getElementById(
+            "managerQuestion"
+        ).value;
+
+    const answerBox =
+        document.getElementById(
+            "managerAnswer"
+        );
+
+    if(!question){
+
+        return showAlert(
+            "Ask something",
+            "warning"
+        );
+    }
+
+    answerBox.innerHTML =
+        "Thinking...";
+
+    try{
+
+        const res =
+            await fetch(
+                "/api/manager-ai",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        question
+                    })
+                }
+            );
+
+        const data =
+            await res.json();
+
+        answerBox.innerHTML =
+            data.answer;
+
+    }catch(err){
+
+        answerBox.innerHTML =
+            "Error connecting to AI";
+    }
+}
+
+async function loadRegStatus(){
+
+    const res =
+        await fetch(
+            '/api/registration/status'
+        );
+
+    const data =
+        await res.json();
+
+    const el =
+        document.getElementById(
+            "regStatusMsg"
+        );
+
+    el.textContent =
+        "Registration is " +
+        data.status;
+
+    el.style.color =
+        data.status === "open"
+        ?
+        "green"
+        :
+        "red";
+}
+
+/* =========================
+VISIBILITY YEARS
+========================= */
+
+async function loadVisibilityYears(){
+
+    try{
+
+        const res =
+            await fetch(
+                "/api/sessions"
+            );
+
+        const years =
+            await res.json();
+
+        const select =
+            document.getElementById(
+                "visibilityYear"
+            );
+
+        select.innerHTML =
+            `<option value="">
+                Select Year
+            </option>`;
+
+        years.forEach(y => {
+
+            let yearValue = y;
+
+            if(typeof y === "object"){
+                yearValue = y.year;
+            }
+
+            select.innerHTML += `
+
+<option value="${yearValue}">
+    ${yearValue}
+</option>
+
+`;
+        });
+
+    }catch(err){
+
+        console.log(err);
+
+        alert(
+            "Failed to load years"
+        );
+    }
+}
+
+/* =========================
+RESULT VISIBILITY
+========================= */
+
+async function updateVisibility(visible){
+
+    const type =
+        document.getElementById(
+            "resultType"
+        ).value;
+
+    const year =
+        document.getElementById(
+            "visibilityYear"
+        ).value;
+
+    const semester =
+        document.getElementById(
+            "visibilitySemester"
+        ).value;
+
+    if(!year || !semester){
+
+        alert(
+            "Select year and semester"
+        );
+
+        return;
+    }
+
+    const res =
+        await fetch(
+            "/api/result-visibility",
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body:JSON.stringify({
+                    type:type,
+                    year:year,
+                    semester:semester,
+                    visible:visible
+                })
+            }
+        );
+
+    const data =
+        await res.json();
+
+    alert(data.msg);
+}
+
+function makeInvisible(){
+
+    updateVisibility(0);
+}
+
+function makeVisible(){
+
+    updateVisibility(1);
+}
+
+/* =========================
+LOCK BUTTONS
+========================= */
+
+document.getElementById(
+    'lockRegBtn'
+).onclick = ()=>{
+
+    if(confirm(
+        "Lock registration?"
+    )){
+
+        updateRegStatus(
+            'locked'
+        );
+    }
+};
+
+document.getElementById(
+    'unlockRegBtn'
+).onclick = ()=>{
+
+    if(confirm(
+        "Unlock registration?"
+    )){
+
+        updateRegStatus(
+            'open'
+        );
+    }
+};
+
+/* =========================
+INIT
+========================= */
+
+window.addEventListener(
+    "DOMContentLoaded",
+
+    async ()=>{
+
+    await loadQuickYears();
+
+    await loadQuickGrades();
+
+    await loadVisibilityYears();
+
+    await loadRegStatus();
+
+    initManagerDashboard();
+});
+
+</script>
+</body>
+</html>

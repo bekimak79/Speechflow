@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Student</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">
+        Student Registration & Discipline Management System
+      </small>
+    </div>
+  </div>
+<select id="langSelect" onchange="changeLanguage()">
+  <option value="en">English</option>
+  <option value="am">አማርኛ</option>
+  <option value="or">Afaan Oromoo</option>
+  <option value="ti">ትግርኛ</option>
+</select>
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">
+    ☰
+  </button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<section class="section">
+
+  <h2>Register Student</h2>
+
+  <p id="regStatusMsg"
+     style="font-weight:bold;margin-bottom:10px;">
+  </p>
+
+  <form id="registerForm">
+
+    <input id="name" required placeholder="Full Name" />
+
+    <div id="gradeContainer"></div>
+
+    <p id="gradeNote"
+       style="font-size:13px;color:#444;margin-top:4px;display:none;">
+    </p>
+
+    <input id="section" required placeholder="Section" />
+
+    <!-- AGE -->
+    <input
+      id="age"
+      type="number"
+      min="1"
+      max="30"
+      required
+      placeholder="Age"
+    />
+
+    <!-- STUDENT TYPE -->
+    <div style="margin:10px 0;">
+
+      <label style="font-weight:bold;">
+        Student Type:
+      </label>
+
+      <select id="student_type" class="modal-input">
+
+        <option value="ነባር">
+          ነባር
+        </option>
+
+        <option value="በመሸኛ ከሌላ ት/ት ቤት የመጣ">
+          በመሸኛ ከሌላ ት/ት ቤት የመጣ
+        </option>
+
+      </select>
+
+    </div>
+
+    <!-- PREVIOUS SCHOOL -->
+    <div id="previousSchoolBox" style="display:none;">
+
+      <input
+        id="previous_school"
+        placeholder="Previous School Name"
+      />
+
+    </div>
+
+    <!-- STREAM -->
+    <div style="margin:8px 0;">
+
+      <label>
+        <input type="radio" name="stream" value="Natural">
+        Stream: Natural
+      </label>
+
+      <label style="margin-left:8px;">
+        <input type="radio" name="stream" value="Social">
+        Stream: Social
+      </label>
+
+      <label style="margin-left:8px;">
+        <input
+          type="radio"
+          name="stream"
+          value="Undefined"
+          checked
+        >
+        Stream: Undefined
+      </label>
+
+    </div>
+
+    <input id="dob" type="date" required />
+
+    <input id="parent" required placeholder="Parent Name" />
+
+    <input id="phone" required placeholder="Phone Number" />
+
+    <input
+      id="national_id"
+      required
+      placeholder="National ID Number"
+    />
+
+    <!-- SEX -->
+    <div style="margin:8px 0;">
+
+      <label style="margin-right:12px; border:1px solid red;">
+        Sex: Male
+        <input
+          type="radio"
+          name="sex"
+          value="Male"
+          checked
+        >
+      </label>
+
+      <label style="margin-right:12px; border:1px solid red;">
+        Sex: Female
+        <input
+          type="radio"
+          name="sex"
+          value="Female"
+        >
+      </label>
+
+    </div>
+
+    <div id="yearContainer"></div>
+
+    <!-- PHOTO -->
+    <div style="margin-top:8px;">
+
+      <label>Upload Photo</label>
+
+      <input
+        id="photo"
+        type="file"
+        accept="image/*"
+        required
+      />
+
+      <div class="photo-card" style="margin-top:8px;">
+
+        <img
+          id="photoPreview"
+          src=""
+          style="display:none;"
+        >
+
+      </div>
+
+    </div>
+
+    <!-- BUTTONS -->
+    <div style="display:flex;gap:8px;margin-top:12px;">
+
+      <button type="submit" class="small-btn">
+        Save Student
+      </button>
+
+      <a
+        href="{{ url_for('students_page') }}"
+        class="home-btn"
+      >
+        View Students
+      </a>
+
+    </div>
+
+    <p id="yearNote"
+       style="font-size:13px;color:#444;margin-top:8px;display:none;">
+    </p>
+
+  </form>
+
+</section>
+
+<footer>
+
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+
+  <p>
+    <a href="{{ url_for('about') }}">About</a> |
+    <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+    <a href="{{ url_for('policy') }}">Privacy Policy</a>
+  </p>
+
+  <p>
+    Developed by <b>ETHIONOVVA</b>
+  </p>
+
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script>
+
+initTheme();
+
+(async function () {
+
+  const yearContainer =
+    document.getElementById('yearContainer');
+
+  const yearNote =
+    document.getElementById('yearNote');
+
+  const gradeContainer =
+    document.getElementById('gradeContainer');
+
+  const gradeNote =
+    document.getElementById('gradeNote');
+
+  const photoInput =
+    document.getElementById('photo');
+
+  const photoPreview =
+    document.getElementById('photoPreview');
+
+  const form =
+    document.getElementById('registerForm');
+
+  const regMsg =
+    document.getElementById('regStatusMsg');
+
+  // NEW
+  const studentType =
+    document.getElementById('student_type');
+
+  const previousSchoolBox =
+    document.getElementById('previousSchoolBox');
+
+  // ---------------- STUDENT TYPE ----------------
+
+  studentType.addEventListener('change', () => {
+
+    if (
+      studentType.value ===
+      "በመሸኛ ከሌላ ት/ት ቤት የመጣ"
+    ) {
+
+      previousSchoolBox.style.display = "block";
+
+    } else {
+
+      previousSchoolBox.style.display = "none";
+
+    }
+
+  });
+
+  // ---------------- REGISTRATION STATUS ----------------
+
+  async function checkRegistrationStatus() {
+
+    try {
+
+      const res =
+        await fetch('/api/registration/status');
+
+      const data = await res.json();
+
+      if (regMsg) {
+
+        if (data.status === "locked") {
+
+          regMsg.innerText =
+            "⚠ Registration is currently CLOSED by manager";
+
+          regMsg.style.color = "red";
+
+        } else {
+
+          regMsg.innerText =
+            "✅ Registration is OPEN";
+
+          regMsg.style.color = "green";
+        }
+      }
+
+      return data.status;
+
+    } catch {
+
+      return "open";
+    }
+  }
+
+  // ---------------- GET SESSIONS ----------------
+
+  async function getSessions() {
+
+    const res =
+      await fetch('/api/sessions');
+
+    return await res.json();
+  }
+
+  // ---------------- BUILD YEAR UI ----------------
+
+  async function buildUI() {
+
+    const sessions = await getSessions();
+
+    yearContainer.innerHTML = '';
+
+    if (sessions.length > 0) {
+
+      const select =
+        document.createElement('select');
+
+      select.id = 'yearSelect';
+
+      select.className = 'modal-input';
+
+      sessions.forEach(y => {
+
+        const o =
+          document.createElement('option');
+
+        o.value = y;
+
+        o.textContent = y;
+
+        select.appendChild(o);
+
+      });
+
+      yearContainer.appendChild(select);
+
+      yearNote.style.display = 'block';
+
+      yearNote.textContent =
+        'Choose one of the generated academic years.';
+
+    } else {
+
+      const input =
+        document.createElement('input');
+
+      input.type = 'number';
+
+      input.id = 'yearInput';
+
+      input.className = 'modal-input';
+
+      input.value = new Date().getFullYear();
+
+      yearContainer.appendChild(input);
+
+      yearNote.style.display = 'block';
+
+      yearNote.textContent =
+        'No sessions yet. Enter year manually.';
+    }
+  }
+
+  // ---------------- BUILD GRADES UI ----------------
+
+  async function buildGradesUI() {
+
+    const res =
+      await fetch('/api/grades');
+
+    const grades =
+      await res.json();
+
+    gradeContainer.innerHTML = '';
+
+    if (grades.length > 0) {
+
+      const select =
+        document.createElement('select');
+
+      select.id = 'gradeSelect';
+
+      select.className = 'modal-input';
+
+      grades.forEach(g => {
+
+        const o =
+          document.createElement('option');
+
+        o.value = g.grade;
+
+        o.textContent = g.grade;
+
+        select.appendChild(o);
+
+      });
+
+      gradeContainer.appendChild(select);
+
+      gradeNote.style.display = 'block';
+
+      gradeNote.textContent =
+        'Select grade from manager-created grades.';
+
+    } else {
+
+      gradeNote.style.display = 'block';
+
+      gradeNote.textContent =
+        'No grades created yet. Ask manager to add grades.';
+    }
+  }
+
+  // ---------------- PHOTO PREVIEW ----------------
+
+  photoInput.addEventListener('change', e => {
+
+    const file = e.target.files[0];
+
+    if (file) {
+
+      photoPreview.src =
+        URL.createObjectURL(file);
+
+      photoPreview.style.display = 'block';
+
+      photoPreview.style.maxWidth = '120px';
+
+      photoPreview.style.maxHeight = '120px';
+
+      photoPreview.style.objectFit = 'cover';
+
+    } else {
+
+      photoPreview.style.display = 'none';
+    }
+  });
+
+  // ---------------- FORM SUBMIT ----------------
+
+  form.addEventListener('submit', async e => {
+
+    e.preventDefault();
+
+    const status =
+      await checkRegistrationStatus();
+
+    if (status === "locked") {
+
+      alert("Registration is locked by manager.");
+
+      return;
+    }
+
+    const name =
+      document.getElementById('name').value.trim();
+
+    const section =
+      document.getElementById('section').value.trim();
+
+    const age =
+      document.getElementById('age').value;
+
+    const student_type =
+      document.getElementById('student_type').value;
+
+    const previous_school =
+      document.getElementById('previous_school').value.trim();
+
+    const dob =
+      document.getElementById('dob').value;
+
+    const parent =
+      document.getElementById('parent').value.trim();
+
+    const phone =
+      document.getElementById('phone').value.trim();
+
+    const national_id =
+      document.getElementById('national_id').value.trim();
+
+    const sex =
+      document.querySelector(
+        'input[name="sex"]:checked'
+      ).value;
+
+    const stream =
+      document.querySelector(
+        'input[name="stream"]:checked'
+      ).value;
+
+    const year =
+      document.getElementById('yearSelect')?.value ||
+      document.getElementById('yearInput')?.value;
+
+    const grade =
+      document.getElementById('gradeSelect')?.value;
+
+    const file = photoInput.files[0];
+
+    if (!file) {
+
+      alert("Select a photo");
+
+      return;
+    }
+
+    if (!grade) {
+
+      alert(
+        "No grade available. Ask manager to create grades."
+      );
+
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append('name', name);
+
+    formData.append('grade', grade);
+
+    formData.append('section', section);
+
+    formData.append('age', age);
+
+    formData.append('student_type', student_type);
+
+    formData.append('previous_school', previous_school);
+
+    formData.append('dob', dob);
+
+    formData.append('parent', parent);
+
+    formData.append('phone', phone);
+
+    formData.append('national_id', national_id);
+
+    formData.append('sex', sex);
+
+    formData.append('stream', stream);
+
+    formData.append('year', year);
+
+    formData.append('photo', file);
+
+    try {
+
+      const res = await fetch('/api/students', {
+
+        method: 'POST',
+
+        body: formData
+      });
+
+      const data = await res.json();
+
+      if (data.status === "ok") {
+
+        alert("Student registered successfully");
+
+        form.reset();
+
+        previousSchoolBox.style.display = "none";
+
+        photoPreview.style.display = 'none';
+
+        await buildUI();
+
+        await buildGradesUI();
+
+      } else {
+
+        alert(data.msg || "Failed to register student");
+      }
+
+    } catch {
+
+      alert("Failed to register student");
+    }
+
+  });
+
+  // ---------------- INITIAL LOAD ----------------
+
+  await buildUI();
+
+  await buildGradesUI();
+
+  await checkRegistrationStatus();
+
+})();
+
+</script>
+
+</body>
+</html>

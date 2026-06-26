@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Policy & Data Privacy – Bahire Giorgis Secondary School</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="School Logo">
+
+    <div>
+      <h1>Bahire Giorgis Secondary School</h1>
+      <small class="subtitle">Student Registration & Discipline Management System</small>
+    </div>
+  </div>
+
+  <!-- HAMBURGER BUTTON -->
+  <button class="menu-toggle" id="menuToggle">
+    ☰
+  </button>
+
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}" class="active">Home</a>
+    <a href="{{ url_for('about') }}">About</a>
+    <a href="{{ url_for('register_page') }}">Register</a>
+    <a href="{{ url_for('students_page') }}">Students</a>
+    <a href="{{ url_for('manager_login') }}">Manager</a>
+  </nav>
+
+  <button id="themeToggle">🌙</button>
+
+</header>
+
+<section class="section">
+  <div>
+
+    <h2>Policy & Data Privacy</h2>
+    <p style="font-size:18px;line-height:1.7;">
+      Bahire Giorgis Secondary School is committed to protecting student information and ensuring
+      that all digital records are handled responsibly, securely, and ethically.
+      This policy outlines how student data is collected, used, stored, and protected.
+    </p>
+
+    <hr style="margin:25px 0;">
+
+    <h3>1. Data Collection Policy</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      The school collects only necessary student information required for academic administration.
+      This includes student name, grade, section, academic year, date of birth, parent/guardian details,
+      contact information, photo, and discipline records.
+    </p>
+
+    <h3>2. Purpose of Data Usage</h3>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li>Student registration and identification</li>
+      <li>Academic year tracking and enrollment management</li>
+      <li>Discipline monitoring and reporting</li>
+      <li>Official school reports and internal audits</li>
+    </ul>
+
+    <p style="font-size:16px;">
+      Student data is used strictly for educational and administrative purposes.
+    </p>
+
+    <hr style="margin:25px 0;">
+
+    <h3>3. Discipline Records Policy</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      Discipline records (such as warning cards) are recorded by authorized managers only.
+      Each card includes a documented reason to ensure fairness, transparency, and accountability.
+    </p>
+
+    <p style="font-size:16px;">
+      Discipline data is confidential and must not be shared outside the school administration.
+    </p>
+
+    <h3>4. Access Control</h3>
+    <ul style="font-size:17px;line-height:1.7;">
+      <li>Only authorized managers can register, edit, or delete student records</li>
+      <li>General users can view limited student information as permitted</li>
+      <li>Manager login credentials must be kept confidential</li>
+    </ul>
+
+    <hr style="margin:25px 0;">
+
+    <h3>5. Data Security</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      The school uses a secure digital system to store student data.
+      Measures are taken to prevent unauthorized access, data loss, or misuse.
+      Regular backups and system monitoring help ensure data integrity.
+    </p>
+
+    <h3>6. Data Retention</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      Student records are retained for official academic and legal purposes.
+      Data may be archived after graduation or withdrawal according to school regulations.
+    </p>
+
+    <h3>7. Responsibility & Compliance</h3>
+    <p style="font-size:17px;line-height:1.6;">
+      All staff members who access this system are responsible for complying with this policy.
+      Any misuse of student data may result in disciplinary action under school rules.
+    </p>
+
+    <p style="font-size:16px;margin-top:20px;">
+      This policy supports transparency, trust, and the protection of student rights.
+    </p>
+
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Bahire Giorgis Secondary School</p>
+
+ <p>
+  <a href="{{ url_for('about') }}">About</a> |
+  <a href="{{ url_for('terms') }}">Terms & Conditions</a> |
+  <a href="{{ url_for('policy') }}">Privacy Policy</a>
+</p>
+
+  <p>Developed by <b>ETHIONOVVA</b></p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+  initTheme();
+</script>
+
+</body>
+</html>
